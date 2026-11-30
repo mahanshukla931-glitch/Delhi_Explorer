@@ -131,32 +131,8 @@ export function MapView({
   const [mapZoom, setMapZoom] = useState<number>(DELHI_DEFAULT_ZOOM);
   const [cursorCoords, setCursorCoords] = useState<[number, number] | null>(null);
 
-  // 360 Degree Device Compass & Heading-Up Rotation State
+  // 360 Degree Real-time Device Compass (0 - 360°)
   const { heading: deviceHeading } = useDeviceCompass();
-  const [isHeadingUpMode, setIsHeadingUpMode] = useState<boolean>(false);
-  const [mapRotation, setMapRotation] = useState<number>(0);
-
-  // Auto-enable 360° Heading-Up mode when turn-by-turn navigation starts
-  useEffect(() => {
-    if (isNavSimActive) {
-      setIsHeadingUpMode(true);
-    }
-  }, [isNavSimActive]);
-
-  // Synchronize 360° Map Rotation with live Bearing or Device Compass
-  useEffect(() => {
-    if (isNavSimActive) {
-      if (isHeadingUpMode) {
-        setMapRotation(-navSimBearing);
-      } else {
-        setMapRotation(0);
-      }
-    } else if (isHeadingUpMode) {
-      setMapRotation(-deviceHeading);
-    } else {
-      setMapRotation(0);
-    }
-  }, [isNavSimActive, navSimBearing, isHeadingUpMode, deviceHeading]);
 
   // Standard landmark or place jump + Navigation Recenter support
   useEffect(() => {
@@ -192,24 +168,16 @@ export function MapView({
 
   return (
     <div className="relative w-full h-full min-h-[500px] overflow-hidden bg-slate-100 dark:bg-slate-900">
-      {/* 360 Degree Rotatable Leaflet Map Pane */}
-      <div
-        id="leaflet-360-rotatable-pane"
-        className="w-full h-full transition-transform duration-500 ease-out origin-center"
-        style={{
-          transform: mapRotation !== 0 ? `rotate(${mapRotation}deg) scale(1.35)` : undefined,
+      <MapContainer
+        center={DELHI_DEFAULT_CENTER}
+        zoom={DELHI_DEFAULT_ZOOM}
+        zoomControl={false}
+        scrollWheelZoom={true}
+        className="w-full h-full z-0"
+        ref={(ref) => {
+          if (ref) setMapInstance(ref);
         }}
       >
-        <MapContainer
-          center={DELHI_DEFAULT_CENTER}
-          zoom={DELHI_DEFAULT_ZOOM}
-          zoomControl={false}
-          scrollWheelZoom={true}
-          className="w-full h-full z-0"
-          ref={(ref) => {
-            if (ref) setMapInstance(ref);
-          }}
-        >
           <MapLayers activeLayer={activeLayer} isDarkMode={isDarkMode} />
 
           <MapEventsHandler
@@ -323,19 +291,9 @@ export function MapView({
             centerCoords={centerCoords}
             cursorCoords={cursorCoords}
             onOpenShare={onOpenShare}
-            mapRotation={mapRotation}
-            onResetRotation={() => {
-              setIsHeadingUpMode(false);
-              setMapRotation(0);
-            }}
-            onToggleHeadingMode={() => {
-              setIsHeadingUpMode((prev) => !prev);
-            }}
-            isHeadingMode={isHeadingUpMode}
             compassHeading={isNavSimActive ? navSimBearing : deviceHeading}
           />
         </MapContainer>
-      </div>
     </div>
   );
 }

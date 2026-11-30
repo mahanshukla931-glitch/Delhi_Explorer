@@ -22,10 +22,6 @@ interface MapControlsOverlayProps {
   centerCoords: [number, number];
   cursorCoords?: [number, number] | null;
   onOpenShare?: (data: { title: string; url: string; description?: string }) => void;
-  mapRotation?: number;
-  onResetRotation?: () => void;
-  onToggleHeadingMode?: () => void;
-  isHeadingMode?: boolean;
   compassHeading?: number;
 }
 
@@ -36,10 +32,6 @@ export function MapControlsOverlay({
   centerCoords,
   cursorCoords,
   onOpenShare,
-  mapRotation = 0,
-  onResetRotation,
-  onToggleHeadingMode,
-  isHeadingMode = false,
   compassHeading = 0,
 }: MapControlsOverlayProps) {
   const map = useMap();
@@ -93,19 +85,11 @@ export function MapControlsOverlay({
   };
 
   const handleCompassClick = () => {
-    if (mapRotation !== 0) {
-      // If map is currently rotated, smoothly reset back to North (0°)
-      onResetRotation?.();
-    } else if (onToggleHeadingMode) {
-      // Toggle 360° Heading-Up Tracking Mode
-      onToggleHeadingMode();
-    } else {
-      handleResetDelhi();
-    }
+    handleResetDelhi();
   };
 
-  // Angle of the compass needle (always pointing towards true North)
-  const needleRotation = -(mapRotation || compassHeading || 0);
+  // 360 Degree angle of the compass needle (always pointing towards true North)
+  const needleRotation = -compassHeading;
 
   return (
     <div className="pointer-events-none">
@@ -114,10 +98,7 @@ export function MapControlsOverlay({
         className="leaflet-top leaflet-right"
         style={{ pointerEvents: "auto", zIndex: 1000 }}
       >
-        <div
-          className="relative m-3 sm:m-4 flex flex-col items-end transition-transform duration-300"
-          style={{ transform: mapRotation !== 0 ? `rotate(${-mapRotation}deg)` : undefined }}
-        >
+        <div className="relative m-3 sm:m-4 flex flex-col items-end">
           <button
             onClick={() => setShowLayerMenu(!showLayerMenu)}
             title="Switch Map Layers"
@@ -181,10 +162,7 @@ export function MapControlsOverlay({
         className="leaflet-bottom leaflet-right"
         style={{ pointerEvents: "auto", zIndex: 1000 }}
       >
-        <div
-          className="flex flex-col items-center gap-2 mb-20 sm:mb-6 mr-3 sm:mr-4 transition-transform duration-300"
-          style={{ transform: mapRotation !== 0 ? `rotate(${-mapRotation}deg)` : undefined }}
-        >
+        <div className="flex flex-col items-center gap-2 mb-20 sm:mb-6 mr-3 sm:mr-4">
           {/* Google Maps Style Clean Pill Zoom Controls (+ / -) */}
           <div className="flex flex-col bg-white dark:bg-[#202124] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 shadow-[0_4px_14px_rgba(0,0,0,0.18)] overflow-hidden">
             <button
@@ -208,13 +186,7 @@ export function MapControlsOverlay({
           {/* 360° Real-time Rotating Compass Button */}
           <button
             onClick={handleCompassClick}
-            title={
-              mapRotation !== 0
-                ? "Reset to North (0°)"
-                : isHeadingMode
-                ? "360° Heading Mode Active (Tap to Reset)"
-                : "360° Compass & Heading Mode"
-            }
+            title="Recenter to Central Delhi (Compass)"
             aria-label="360 Degree Map Compass"
             className="w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 group relative cursor-pointer"
           >
@@ -236,11 +208,6 @@ export function MapControlsOverlay({
                 <text x="12" y="7.5" textAnchor="middle" fontSize="4.5" fontWeight="900" fill="#ffffff">N</text>
               </svg>
             </div>
-
-            {/* Active Heading Indicator Beacon */}
-            {isHeadingMode && (
-              <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
-            )}
           </button>
 
           {/* 1-Click Share View URL Button */}
@@ -278,10 +245,7 @@ export function MapControlsOverlay({
         className="leaflet-bottom leaflet-left"
         style={{ pointerEvents: "auto", zIndex: 1000 }}
       >
-        <div
-          className="m-3 sm:m-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#202124]/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/60 shadow-[0_4px_14px_rgba(0,0,0,0.15)] text-[11px] font-semibold text-slate-700 dark:text-slate-200 select-none transition-transform duration-300"
-          style={{ transform: mapRotation !== 0 ? `rotate(${-mapRotation}deg)` : undefined }}
-        >
+        <div className="m-3 sm:m-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#202124]/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/60 shadow-[0_4px_14px_rgba(0,0,0,0.15)] text-[11px] font-semibold text-slate-700 dark:text-slate-200 select-none">
           <span className="text-blue-600 dark:text-blue-400 font-bold">
             z{mapZoom}
           </span>
@@ -291,14 +255,6 @@ export function MapControlsOverlay({
               ? `${cursorCoords[0].toFixed(4)}°, ${cursorCoords[1].toFixed(4)}°`
               : `${centerCoords[0].toFixed(4)}°, ${centerCoords[1].toFixed(4)}°`}
           </span>
-          {mapRotation !== 0 && (
-            <>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <span className="text-rose-500 font-bold">
-                {Math.round((360 + mapRotation) % 360)}°
-              </span>
-            </>
-          )}
         </div>
       </div>
     </div>

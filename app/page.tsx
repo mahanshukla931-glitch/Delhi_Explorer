@@ -623,43 +623,45 @@ export default function Home() {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden select-none bg-slate-100 dark:bg-[#1f1f1f]">
-      {/* Top-Left Floating Map Search Card */}
-      <MapSearchBar
-        selectedLandmark={selectedLandmark}
-        onSelectLandmark={handleSelectLandmark}
-        onFlyTo={(coords) => setFlyToCoords(coords)}
-        onToggleMenu={() => setIsDrawerOpen(true)}
-        onOpenAi={() => setIsAskMapsOpen(true)}
-        weatherLocation={weatherLocation}
-        showDistricts={showDistrictsGeoJson}
-        onToggleDistricts={() => setShowDistrictsGeoJson((prev) => !prev)}
-        showMetroLines={showMetroLines}
-        onToggleMetroLines={() => setShowMetroLines((prev) => !prev)}
-        showPlacesExplorer={isPlacesExplorerOpen}
-        onTogglePlacesExplorer={handleTogglePlacesExplorer}
-        totalMarkersCount={allMarkers.length || 1200}
-        onOpenShare={handleOpenShare}
-        onRequestDirections={(coords, name) => handleCalculateRoute(coords, name)}
-        showTraffic={showTraffic}
-        onToggleTraffic={() => setShowTraffic((prev) => !prev)}
-        showHeatmap={showHeatmap}
-        onToggleHeatmap={() => setShowHeatmap((prev) => !prev)}
-        showDrawTools={showDrawTools}
-        onToggleDrawTools={() => {
-          setShowDrawTools((prev) => {
-            const next = !prev;
-            if (next) {
-              setSelectedDistrict(null);
-            }
-            return next;
-          });
-        }}
-        onToggleNearbyPlaces={() => setIsNearbyDrawerOpen((prev) => !prev)}
-        isNearbyActive={isNearbyDrawerOpen || nearbyPlaces.length > 0}
-        selectedCategory={sidebarCategory}
-        onSelectCategory={setSidebarCategory}
-        allMarkers={allMarkers}
-      />
+      {/* Top-Left Floating Map Search Card (Hidden during active navigation) */}
+      {!isNavSimActive && (
+        <MapSearchBar
+          selectedLandmark={selectedLandmark}
+          onSelectLandmark={handleSelectLandmark}
+          onFlyTo={(coords) => setFlyToCoords(coords)}
+          onToggleMenu={() => setIsDrawerOpen(true)}
+          onOpenAi={() => setIsAskMapsOpen(true)}
+          weatherLocation={weatherLocation}
+          showDistricts={showDistrictsGeoJson}
+          onToggleDistricts={() => setShowDistrictsGeoJson((prev) => !prev)}
+          showMetroLines={showMetroLines}
+          onToggleMetroLines={() => setShowMetroLines((prev) => !prev)}
+          showPlacesExplorer={isPlacesExplorerOpen}
+          onTogglePlacesExplorer={handleTogglePlacesExplorer}
+          totalMarkersCount={allMarkers.length || 1200}
+          onOpenShare={handleOpenShare}
+          onRequestDirections={(coords, name) => handleCalculateRoute(coords, name)}
+          showTraffic={showTraffic}
+          onToggleTraffic={() => setShowTraffic((prev) => !prev)}
+          showHeatmap={showHeatmap}
+          onToggleHeatmap={() => setShowHeatmap((prev) => !prev)}
+          showDrawTools={showDrawTools}
+          onToggleDrawTools={() => {
+            setShowDrawTools((prev) => {
+              const next = !prev;
+              if (next) {
+                setSelectedDistrict(null);
+              }
+              return next;
+            });
+          }}
+          onToggleNearbyPlaces={() => setIsNearbyDrawerOpen((prev) => !prev)}
+          isNearbyActive={isNearbyDrawerOpen || nearbyPlaces.length > 0}
+          selectedCategory={sidebarCategory}
+          onSelectCategory={setSidebarCategory}
+          allMarkers={allMarkers}
+        />
+      )}
 
       {/* Top-Right Dynamic Weather & Air Quality Widget (Desktop View only) */}
       <div className="hidden sm:block">
