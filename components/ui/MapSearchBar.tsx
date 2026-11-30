@@ -233,10 +233,10 @@ export function MapSearchBar({
       place.category === "commercial" || place.category === "shopping"
         ? "commercial"
         : place.category === "heritage"
-        ? "heritage"
-        : place.category === "religious"
-        ? "religious"
-        : "monument";
+          ? "heritage"
+          : place.category === "religious"
+            ? "religious"
+            : "monument";
 
     onSelectLandmark({
       id: place.id,
@@ -470,7 +470,7 @@ export function MapSearchBar({
             }
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [selectedLandmark]);
 
@@ -478,17 +478,15 @@ export function MapSearchBar({
     <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-30 w-[calc(100vw-24px)] max-w-[430px] pointer-events-none flex flex-col gap-2.5">
       {/* 1. Search Bar */}
       <div
-        className={`pointer-events-auto relative rounded-full transition-all duration-200 ${
-          isFocused
-            ? "shadow-[0_4px_20px_rgba(37,99,235,0.25)] ring-2 ring-blue-500/80"
-            : "shadow-[0_2px_6px_rgba(60,64,67,0.3),0_1px_2px_rgba(60,64,67,0.15)] hover:shadow-[0_2px_8px_rgba(60,64,67,0.4)]"
-        }`}
+        className={`pointer-events-auto relative rounded-full transition-all duration-200 ${isFocused
+          ? "shadow-[0_4px_20px_rgba(37,99,235,0.25)] ring-2 ring-blue-500/80"
+          : "shadow-[0_2px_6px_rgba(60,64,67,0.3),0_1px_2px_rgba(60,64,67,0.15)] hover:shadow-[0_2px_8px_rgba(60,64,67,0.4)]"
+          }`}
       >
         {/* Search Bar Content */}
         <div
-          className={`relative z-10 bg-white dark:bg-[#202124] rounded-full flex items-center h-12 px-3 gap-1.5 border overflow-hidden ${
-            isFocused ? "border-blue-500" : "border-slate-200/80 dark:border-slate-700/60"
-          }`}
+          className={`relative z-10 bg-white dark:bg-[#202124] rounded-full flex items-center h-12 px-3 gap-1.5 border overflow-hidden ${isFocused ? "border-blue-500" : "border-slate-200/80 dark:border-slate-700/60"
+            }`}
         >
           {/* Menu Hamburger */}
           <button
@@ -510,9 +508,8 @@ export function MapSearchBar({
               if (selectedLandmark) onSelectLandmark(null);
             }}
             onFocus={() => setIsFocused(true)}
-            className={`flex-1 min-w-0 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none ${
-              isListening ? "animate-pulse text-blue-600 font-semibold" : ""
-            }`}
+            className={`flex-1 min-w-0 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none ${isListening ? "animate-pulse text-blue-600 font-semibold" : ""
+              }`}
           />
 
           {/* Right Action Icons Cluster (Fixed width & shrink-0: Never shifts right logo) */}
@@ -535,11 +532,10 @@ export function MapSearchBar({
                 onClick={toggleVoiceSearch}
                 title={isListening ? "Listening... Click to stop" : "Search by voice"}
                 aria-label="Voice Search"
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 hover:scale-105 active:scale-95 shrink-0 ${
-                  isListening
-                    ? "bg-rose-500 text-white animate-bounce shadow-md"
-                    : "bg-slate-100/90 hover:bg-blue-50 dark:bg-slate-800/90 dark:hover:bg-blue-950/40 border border-slate-200/90 dark:border-slate-700/80 text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 shadow-xs"
-                }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 hover:scale-105 active:scale-95 shrink-0 ${isListening
+                  ? "bg-rose-500 text-white animate-bounce shadow-md"
+                  : "bg-slate-100/90 hover:bg-blue-50 dark:bg-slate-800/90 dark:hover:bg-blue-950/40 border border-slate-200/90 dark:border-slate-700/80 text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 shadow-xs"
+                  }`}
               >
                 {isListening ? (
                   <MicOff className="w-4 h-4" strokeWidth={2.2} />
@@ -589,14 +585,15 @@ export function MapSearchBar({
               onClick={onToggleMenu}
               title="Delhi Explorer Menu"
               aria-label="Delhi Explorer Menu"
-              className="w-10 h-10 rounded-full overflow-hidden border-2 border-blue-500/30 dark:border-blue-400/30 shrink-0 hover:scale-108 transition-all bg-white dark:bg-slate-800 p-0.5 shadow-sm cursor-pointer"
+              className="w-10 h-10 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 shrink-0 hover:scale-105 transition-all bg-white dark:bg-slate-800 p-1 shadow-sm cursor-pointer flex items-center justify-center"
             >
               <Image
-                src="/brand/logo.png?v=3"
+                src="/brand/logo.png?v=4"
                 alt="Delhi Explorer"
-                width={40}
-                height={40}
+                width={36}
+                height={36}
                 className="w-full h-full object-contain"
+                priority
               />
             </button>
           </div>
@@ -622,11 +619,10 @@ export function MapSearchBar({
           <button
             onClick={onToggleHeatmap}
             aria-label="Toggle Heatmap"
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${
-              showHeatmap
-                ? "bg-gradient-to-r from-orange-500 to-rose-600 text-white ring-2 ring-rose-400/40"
-                : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
-            }`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${showHeatmap
+              ? "bg-gradient-to-r from-orange-500 to-rose-600 text-white ring-2 ring-rose-400/40"
+              : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
+              }`}
           >
             <span>🔥</span>
             <span>Heatmap</span>
@@ -638,11 +634,10 @@ export function MapSearchBar({
           <button
             onClick={onToggleTraffic}
             aria-label="Toggle Traffic"
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${
-              showTraffic
-                ? "bg-rose-600 text-white ring-2 ring-rose-400/40"
-                : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
-            }`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${showTraffic
+              ? "bg-rose-600 text-white ring-2 ring-rose-400/40"
+              : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
+              }`}
           >
             <span>🚦</span>
             <span>Traffic</span>
@@ -654,11 +649,10 @@ export function MapSearchBar({
           <button
             onClick={onToggleDrawTools}
             aria-label="Toggle Draw Tools"
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${
-              showDrawTools
-                ? "bg-purple-600 text-white ring-2 ring-purple-400/40"
-                : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
-            }`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${showDrawTools
+              ? "bg-purple-600 text-white ring-2 ring-purple-400/40"
+              : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
+              }`}
           >
             <span>✏️</span>
             <span>Draw</span>
@@ -670,11 +664,10 @@ export function MapSearchBar({
           <button
             onClick={onToggleNearbyPlaces}
             aria-label="Find Nearby Places"
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${
-              isNearbyActive
-                ? "bg-emerald-600 text-white ring-2 ring-emerald-400/40"
-                : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
-            }`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${isNearbyActive
+              ? "bg-emerald-600 text-white ring-2 ring-emerald-400/40"
+              : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
+              }`}
           >
             <span>🔍</span>
             <span>Nearby</span>
@@ -687,11 +680,10 @@ export function MapSearchBar({
             type="button"
             onClick={onToggleDistricts}
             aria-label="Toggle Delhi Districts"
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${
-              showDistricts
-                ? "bg-indigo-600 text-white ring-2 ring-indigo-400/40"
-                : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
-            }`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${showDistricts
+              ? "bg-indigo-600 text-white ring-2 ring-indigo-400/40"
+              : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
+              }`}
           >
             <span>🏛️</span>
             <span>Districts</span>
@@ -704,11 +696,10 @@ export function MapSearchBar({
             type="button"
             onClick={onTogglePlacesExplorer}
             aria-label="Explore 1,200 Places"
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${
-              showPlacesExplorer
-                ? "bg-blue-600 text-white ring-2 ring-blue-400/40"
-                : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
-            }`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${showPlacesExplorer
+              ? "bg-blue-600 text-white ring-2 ring-blue-400/40"
+              : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
+              }`}
           >
             <MapPin className="w-3.5 h-3.5 text-blue-500" />
             <span>1,200 Places</span>
@@ -721,11 +712,10 @@ export function MapSearchBar({
             type="button"
             onClick={onToggleMetroLines}
             aria-label="Delhi Metro Network"
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${
-              showMetroLines
-                ? "bg-amber-500 text-white ring-2 ring-amber-300/40"
-                : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
-            }`}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm flex items-center gap-1.5 shrink-0 active:scale-95 transition-all ${showMetroLines
+              ? "bg-amber-500 text-white ring-2 ring-amber-300/40"
+              : "bg-white dark:bg-[#202124] text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50"
+              }`}
           >
             <Train className="w-3.5 h-3.5 text-amber-500" />
             <span>Metro</span>
@@ -744,11 +734,10 @@ export function MapSearchBar({
               type="button"
               aria-label={`Category ${cat.label}`}
               onClick={() => handleCategoryClick(cat.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shadow-xs flex items-center gap-1.5 shrink-0 active:scale-95 ${
-                isSelected
-                  ? "bg-blue-600 text-white font-bold shadow-md ring-2 ring-blue-400/30"
-                  : "bg-white dark:bg-[#202124] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/70"
-              }`}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shadow-xs flex items-center gap-1.5 shrink-0 active:scale-95 ${isSelected
+                ? "bg-blue-600 text-white font-bold shadow-md ring-2 ring-blue-400/30"
+                : "bg-white dark:bg-[#202124] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/70"
+                }`}
             >
               <span className="text-xs">{cat.icon}</span>
               <span>{cat.label}</span>
@@ -916,11 +905,10 @@ export function MapSearchBar({
                   </button>
                   <button
                     onClick={() => toggleLandmarkSaved(selectedLandmark.id)}
-                    className={`p-1.5 rounded-full backdrop-blur-md transition-all shadow-md ${
-                      isLandmarkSaved(selectedLandmark.id)
-                        ? "bg-amber-500 text-white"
-                        : "bg-black/50 hover:bg-black/70 text-white"
-                    }`}
+                    className={`p-1.5 rounded-full backdrop-blur-md transition-all shadow-md ${isLandmarkSaved(selectedLandmark.id)
+                      ? "bg-amber-500 text-white"
+                      : "bg-black/50 hover:bg-black/70 text-white"
+                      }`}
                     title={
                       isLandmarkSaved(selectedLandmark.id)
                         ? "Saved in Favorites"
@@ -928,9 +916,8 @@ export function MapSearchBar({
                     }
                   >
                     <Bookmark
-                      className={`w-3.5 h-3.5 ${
-                        isLandmarkSaved(selectedLandmark.id) ? "fill-white" : ""
-                      }`}
+                      className={`w-3.5 h-3.5 ${isLandmarkSaved(selectedLandmark.id) ? "fill-white" : ""
+                        }`}
                     />
                   </button>
                   <button
@@ -984,16 +971,14 @@ export function MapSearchBar({
                   </button>
                   <button
                     onClick={() => toggleLandmarkSaved(selectedLandmark.id)}
-                    className={`p-1.5 rounded-full backdrop-blur-md transition-all ${
-                      isLandmarkSaved(selectedLandmark.id)
-                        ? "bg-amber-500 text-white"
-                        : "bg-black/40 hover:bg-black/60 text-white"
-                    }`}
+                    className={`p-1.5 rounded-full backdrop-blur-md transition-all ${isLandmarkSaved(selectedLandmark.id)
+                      ? "bg-amber-500 text-white"
+                      : "bg-black/40 hover:bg-black/60 text-white"
+                      }`}
                   >
                     <Bookmark
-                      className={`w-3.5 h-3.5 ${
-                        isLandmarkSaved(selectedLandmark.id) ? "fill-white" : ""
-                      }`}
+                      className={`w-3.5 h-3.5 ${isLandmarkSaved(selectedLandmark.id) ? "fill-white" : ""
+                        }`}
                     />
                   </button>
                   <button
@@ -1086,7 +1071,7 @@ export function MapSearchBar({
       {/* 4. Live Search Autocomplete & Prominent Places Dropdown */}
       {!selectedLandmark && (searchQuery || isFocused) && (
         <div className="pointer-events-auto bg-white dark:bg-[#202124] rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.28)] border border-slate-200/90 dark:border-slate-700/70 max-h-[440px] overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-2 duration-200">
-          
+
           {/* Header */}
           <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/60 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
@@ -1115,11 +1100,10 @@ export function MapSearchBar({
                   <button
                     key={c.id}
                     onClick={() => setActiveCategory(c.id)}
-                    className={`text-[10px] px-2.5 py-0.8 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1 ${
-                      isSelected
-                        ? "bg-blue-600 text-white font-bold shadow-xs"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
-                    }`}
+                    className={`text-[10px] px-2.5 py-0.8 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1 ${isSelected
+                      ? "bg-blue-600 text-white font-bold shadow-xs"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                      }`}
                   >
                     <span>{c.icon}</span>
                     <span>{c.label}</span>
@@ -1176,10 +1160,10 @@ export function MapSearchBar({
                 loc.category === "monument"
                   ? { icon: "🏛️", label: "Monument", badgeBg: "bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300 border-rose-200 dark:border-rose-900" }
                   : loc.category === "heritage"
-                  ? { icon: "🏰", label: "Heritage", badgeBg: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-900" }
-                  : loc.category === "religious"
-                  ? { icon: "🛕", label: "Religious", badgeBg: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300 border-orange-200 dark:border-orange-900" }
-                  : { icon: "🛍️", label: "Commercial", badgeBg: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-900" };
+                    ? { icon: "🏰", label: "Heritage", badgeBg: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-900" }
+                    : loc.category === "religious"
+                      ? { icon: "🛕", label: "Religious", badgeBg: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300 border-orange-200 dark:border-orange-900" }
+                      : { icon: "🛍️", label: "Commercial", badgeBg: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-900" };
 
               const isSaved = isLandmarkSaved(loc.id);
 
@@ -1251,11 +1235,10 @@ export function MapSearchBar({
                         toggleLandmarkSaved(loc.id);
                       }}
                       title={isSaved ? "Remove from Favorites" : "Save to Favorites"}
-                      className={`p-1.5 rounded-full transition-colors ${
-                        isSaved
-                          ? "text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-                          : "text-slate-300 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-700"
-                      }`}
+                      className={`p-1.5 rounded-full transition-colors ${isSaved
+                        ? "text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40"
+                        : "text-slate-300 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        }`}
                     >
                       <Bookmark className={`w-3.5 h-3.5 ${isSaved ? "fill-amber-500" : ""}`} />
                     </button>

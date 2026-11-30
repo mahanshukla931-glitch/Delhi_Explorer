@@ -571,7 +571,7 @@ export function AskMapsModal({
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl overflow-hidden p-0.5 border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 shrink-0 shadow-xs flex items-center justify-center">
                 <Image
-                  src="/brand/logo.png?v=3"
+                  src="/brand/logo.png?v=4"
                   alt="Delhi Explorer AI"
                   width={44}
                   height={44}

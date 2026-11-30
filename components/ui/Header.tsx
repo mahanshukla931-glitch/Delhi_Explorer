@@ -46,7 +46,7 @@ export function Header({
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-700 shadow-sm shrink-0 bg-white dark:bg-slate-800 p-0.5">
             <Image
-              src="/brand/logo.png?v=3"
+              src="/brand/logo.png?v=4"
               alt="Delhi Explorer Logo"
               width={48}
               height={48}

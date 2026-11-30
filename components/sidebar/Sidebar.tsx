@@ -101,7 +101,7 @@ export function Sidebar({
           <div className="flex items-center gap-3">
             <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm shrink-0 bg-white dark:bg-slate-800 p-1">
               <Image
-                src="/brand/logo.png?v=3"
+                src="/brand/logo.png?v=4"
                 alt="Delhi Explorer Logo"
                 width={56}
                 height={56}

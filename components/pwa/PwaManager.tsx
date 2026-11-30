@@ -147,7 +147,7 @@ export function PwaManager() {
             <div className="flex items-center gap-3">
               <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white shrink-0 p-1 shadow-sm">
                 <Image
-                  src="/brand/logo.png?v=3"
+                  src="/brand/logo.png?v=4"
                   alt="Delhi Explorer App"
                   width={56}
                   height={56}
