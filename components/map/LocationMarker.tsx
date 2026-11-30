@@ -10,28 +10,19 @@ interface LocationMarkerProps {
   heading?: number;
 }
 
-export function LocationMarker({ userLocation, heading = 0 }: LocationMarkerProps) {
+export function LocationMarker({ userLocation }: LocationMarkerProps) {
   const userIcon = useMemo(() => {
     const svgHtml = `
-      <div style="position: relative; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; pointer-events: none;">
-        <!-- Google Maps 360 Degree Flashlight Directional Beam -->
-        <div style="
-          position: absolute;
-          width: 64px;
-          height: 64px;
-          border-radius: 9999px;
-          background: conic-gradient(from -30deg at 50% 50%, rgba(59, 130, 246, 0.42) 0deg, rgba(99, 102, 241, 0.15) 30deg, transparent 60deg);
-          transform: rotate(${heading}deg);
-          transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-          pointer-events: none;
-        "></div>
+      <div style="position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; pointer-events: none;">
+        <!-- Clean Soft Pulsing Radar Ripple -->
+        <span style="position: absolute; width: 36px; height: 36px; border-radius: 9999px; background-color: rgba(37, 99, 235, 0.25); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
 
-        <!-- Outer Pulsing GPS Ripple -->
-        <span style="position: absolute; width: 32px; height: 32px; border-radius: 9999px; background-color: rgba(59, 130, 246, 0.35); animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
+        <!-- Inner Ambient Ring -->
+        <span style="position: absolute; width: 26px; height: 26px; border-radius: 9999px; background-color: rgba(59, 130, 246, 0.2);"></span>
 
-        <!-- Center GPS Location Dot with White Border & Shadow -->
-        <div style="position: relative; width: 22px; height: 22px; border-radius: 9999px; background-color: #2563eb; border: 3px solid #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center;">
-          <div style="width: 5px; height: 5px; border-radius: 9999px; background-color: #ffffff;"></div>
+        <!-- Center Crisp GPS Blue Location Dot with White Border & Drop Shadow -->
+        <div style="position: relative; width: 18px; height: 18px; border-radius: 9999px; background-color: #2563eb; border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.32); display: flex; align-items: center; justify-content: center;">
+          <div style="width: 4px; height: 4px; border-radius: 9999px; background-color: #ffffff;"></div>
         </div>
       </div>
     `;
@@ -39,10 +30,10 @@ export function LocationMarker({ userLocation, heading = 0 }: LocationMarkerProp
     return L.divIcon({
       html: svgHtml,
       className: "user-loc-pulsing-icon",
-      iconSize: [64, 64],
-      iconAnchor: [32, 32],
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
     });
-  }, [heading]);
+  }, []);
 
   if (!userLocation.coords) return null;
 
@@ -53,11 +44,6 @@ export function LocationMarker({ userLocation, heading = 0 }: LocationMarkerProp
           <div className="text-xs p-1 font-sans">
             <p className="font-bold text-blue-600 mb-1 flex items-center gap-1">
               <span>📍 You Are Here</span>
-              {heading > 0 && (
-                <span className="text-[10px] font-normal text-slate-400">
-                  ({heading}°)
-                </span>
-              )}
             </p>
             <p className="text-slate-600 dark:text-slate-300">
               Coordinates: {userLocation.coords[0].toFixed(5)},{" "}
@@ -79,7 +65,7 @@ export function LocationMarker({ userLocation, heading = 0 }: LocationMarkerProp
           pathOptions={{
             color: "#2563eb",
             fillColor: "#3b82f6",
-            fillOpacity: 0.1,
+            fillOpacity: 0.08,
             weight: 1,
             dashArray: undefined,
           }}
