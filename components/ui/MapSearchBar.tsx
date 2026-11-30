@@ -592,7 +592,7 @@ export function MapSearchBar({
               className="w-10 h-10 rounded-full overflow-hidden border-2 border-blue-500/30 dark:border-blue-400/30 shrink-0 hover:scale-108 transition-all bg-white dark:bg-slate-800 p-0.5 shadow-sm cursor-pointer"
             >
               <Image
-                src="/brand/icon-192.png"
+                src="/brand/logo.png?v=3"
                 alt="Delhi Explorer"
                 width={40}
                 height={40}

@@ -2,6 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Instagram Script Font Family (Local, Fast, 100% Offline) */
+@font-face {
+  font-family: 'InstagramScript';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/grand-hotel.woff2') format('woff2');
+}
+
+.font-instagram {
+  font-family: 'InstagramScript', 'Grand Hotel', cursive, 'Brush Script MT', 'Dancing Script', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+@keyframes radar-sweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-radar-sweep {
+  animation: radar-sweep 3.5s linear infinite;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #202124;

@@ -104,10 +104,10 @@ export function MapExploreDrawer({
         {/* 1. Modern Header */}
         <div className="p-4 sm:p-4.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 shrink-0">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 p-1 shadow-sm border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 p-1 shadow-md border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-800">
                 <Image
-                  src="/brand/icon-192.png"
+                  src="/brand/logo.png?v=3"
                   alt="Delhi Explorer Logo"
                   width={56}
                   height={56}
@@ -117,11 +117,11 @@ export function MapExploreDrawer({
               </div>
 
               <div className="min-w-0">
-                <h2 className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                <h2 className="font-instagram text-[32px] sm:text-[34px] text-slate-900 dark:text-white leading-none tracking-wide truncate">
                   Delhi Explorer
                 </h2>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 uppercase tracking-wider inline-block">
+                <div className="flex items-center gap-1.5 mt-1">
+                  <span className="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100/90 text-blue-700 dark:bg-blue-950 dark:text-blue-300 uppercase tracking-widest inline-block font-sans">
                     Interactive Map
                   </span>
                 </div>

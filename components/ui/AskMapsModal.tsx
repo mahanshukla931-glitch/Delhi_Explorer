@@ -571,7 +571,7 @@ export function AskMapsModal({
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl overflow-hidden p-0.5 border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 shrink-0 shadow-xs flex items-center justify-center">
                 <Image
-                  src="/brand/icon-192.png"
+                  src="/brand/logo.png?v=3"
                   alt="Delhi Explorer AI"
                   width={44}
                   height={44}
@@ -580,7 +580,7 @@ export function AskMapsModal({
                 />
               </div>
               <div className="min-w-0">
-                <h1 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate leading-tight">
+                <h1 className="font-instagram text-xl sm:text-2xl text-slate-900 dark:text-white truncate leading-none">
                   Delhi Explorer AI
                 </h1>
                 <div className="flex items-center gap-1 text-[10px] text-blue-600 dark:text-blue-400 font-bold truncate">

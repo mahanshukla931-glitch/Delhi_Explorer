@@ -86,7 +86,7 @@ export function ShareModal({
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl overflow-hidden p-1 border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-md shrink-0 flex items-center justify-center">
               <Image
-                src="/brand/icon-192.png"
+                src="/brand/logo.png?v=3"
                 alt="Delhi Explorer Logo"
                 width={48}
                 height={48}

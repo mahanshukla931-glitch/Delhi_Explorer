@@ -46,7 +46,7 @@ export function Header({
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-700 shadow-sm shrink-0 bg-white dark:bg-slate-800 p-0.5">
             <Image
-              src="/brand/icon-192.png"
+              src="/brand/logo.png?v=3"
               alt="Delhi Explorer Logo"
               width={48}
               height={48}
@@ -56,11 +56,11 @@ export function Header({
           </div>
           <div className="truncate">
             <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-tight">
+              <span className="font-instagram text-2xl sm:text-[28px] text-slate-900 dark:text-white leading-none tracking-wide pt-0.5">
                 Delhi Explorer
               </span>
             </div>
-            <p className="hidden md:block text-[10px] text-slate-400 font-medium uppercase tracking-wider">
+            <p className="hidden md:block text-[9.5px] text-slate-400 font-bold uppercase tracking-widest font-sans">
               Interactive Geospatial Map
             </p>
           </div>
