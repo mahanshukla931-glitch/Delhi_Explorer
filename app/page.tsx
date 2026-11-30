@@ -512,8 +512,12 @@ export default function Home() {
     customOriginName?: string
   ) => {
     try {
-      // Auto-close landmark card so it doesn't overlap or block the screen on mobile
+      // Immediately close all open side drawers & cards so map and route are 100% visible on mobile
+      setIsNearbyDrawerOpen(false);
+      setIsPlacesExplorerOpen(false);
+      setIsDrawerOpen(false);
       setSelectedLandmark(null);
+      setSelectedDistrict(null);
       setIsRoutingLoading(true);
 
       // Determine starting point intelligently:
@@ -911,10 +915,15 @@ export default function Home() {
           isLoading={isRoutingLoading}
           onStartNavigation={() => {
             setIsDirectionsDrawerOpen(false);
+            setIsNearbyDrawerOpen(false);
+            setIsPlacesExplorerOpen(false);
+            setIsDrawerOpen(false);
+            setSelectedLandmark(null);
+            setSelectedDistrict(null);
             setIsNavSimActive(true);
             if (activeRoute && activeRoute.coordinates.length > 0) {
               setNavSimPosition(activeRoute.coordinates[0]);
-              setFlyToCoords(activeRoute.coordinates[0]);
+              setFlyToCoords([...activeRoute.coordinates[0]]);
             }
           }}
         />

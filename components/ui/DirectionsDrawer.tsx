@@ -219,7 +219,7 @@ export function DirectionsDrawer({
   if (!isOpen || !route) return null;
 
   return (
-    <div className="fixed bottom-0 sm:bottom-auto sm:top-4 sm:right-4 left-0 sm:left-auto z-40 w-full sm:w-[400px] max-h-[85vh] sm:max-h-[88vh] bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-2xl rounded-t-[28px] sm:rounded-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.25)] sm:shadow-2xl border-t sm:border border-slate-200/90 dark:border-white/10 flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:slide-in-from-right duration-300 select-none text-slate-900 dark:text-slate-100">
+    <div className="fixed bottom-0 sm:bottom-auto sm:top-4 sm:right-4 left-0 sm:left-auto z-40 w-full sm:w-[400px] max-h-[46vh] sm:max-h-[88vh] bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-2xl rounded-t-[28px] sm:rounded-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.25)] sm:shadow-2xl border-t sm:border border-slate-200/90 dark:border-white/10 flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:slide-in-from-right duration-300 select-none text-slate-900 dark:text-slate-100">
       {/* Mobile Drawer Pull Indicator Handle */}
       <div className="sm:hidden w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-2.5 mb-1 shrink-0" />
 
@@ -234,7 +234,7 @@ export function DirectionsDrawer({
               <h3 className="text-sm font-extrabold leading-tight">Directions</h3>
               <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Google Maps Style Routing
+                Live Turn-by-Turn Routing
               </span>
             </div>
           </div>

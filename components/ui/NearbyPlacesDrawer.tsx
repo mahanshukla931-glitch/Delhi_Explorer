@@ -236,8 +236,9 @@ export function NearbyPlacesDrawer({
                       onClick={(e) => {
                         e.stopPropagation();
                         onRequestDirections(place.coordinates, place.name);
+                        onClose();
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <Navigation className="w-3 h-3" />
                       <span>Directions</span>

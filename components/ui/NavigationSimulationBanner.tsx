@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
-  Navigation,
   X,
   CornerUpRight,
   CornerUpLeft,
@@ -16,7 +15,6 @@ import {
   VolumeX,
   Play,
   Pause,
-  Radio,
 } from "lucide-react";
 import { RouteData, RouteStep } from "@/types/routing";
 
@@ -406,56 +404,47 @@ export function NavigationSimulationBanner({
           </div>
         </div>
 
-        {/* Mode Selector & Controls Row */}
-        <div className="mt-3 pt-2.5 border-t border-emerald-600/60 flex items-center justify-between text-xs font-bold text-emerald-100 flex-wrap gap-2">
-          {/* Mode Tabs: Live GPS vs Auto Demo */}
-          <div className="flex items-center bg-black/25 p-0.5 rounded-full border border-white/10 text-[11px]">
+        {/* Bottom Metrics Bar: Speed, Preview Toggle, Distance, ETA */}
+        <div className="mt-2.5 pt-2.5 border-t border-emerald-600/60 flex items-center justify-between text-xs font-bold text-emerald-100">
+          {/* Left: Speed Indicator + Simulation Preview Toggle */}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 font-bold">
+              <Gauge className="w-4 h-4 text-emerald-300" />
+              <span>{isArrived ? "0 km/h" : `${speedKmh} km/h`}</span>
+            </div>
+
+            {/* Subtle Simulation Toggle */}
             <button
               onClick={() => {
-                setNavMode("live_gps");
-                setSpeedKmh(0);
+                if (navMode === "simulation") {
+                  if (isSimPlaying) {
+                    setIsSimPlaying(false);
+                  } else {
+                    setIsSimPlaying(true);
+                  }
+                } else {
+                  setNavMode("simulation");
+                  setIsSimPlaying(true);
+                }
               }}
-              className={`px-2.5 py-1 rounded-full flex items-center gap-1 transition-colors cursor-pointer ${
-                navMode === "live_gps"
-                  ? "bg-white text-emerald-900 font-extrabold shadow-sm"
-                  : "text-emerald-200 hover:text-white"
-              }`}
+              className="px-2 py-0.5 rounded-full bg-black/25 hover:bg-black/40 text-emerald-200 hover:text-white flex items-center gap-1 text-[10.5px] font-semibold border border-white/10 transition-colors cursor-pointer"
+              title="Preview route simulation"
             >
-              <Radio className="w-3 h-3" />
-              <span>Live GPS Walk</span>
-            </button>
-
-            <button
-              onClick={() => setNavMode("simulation")}
-              className={`px-2.5 py-1 rounded-full flex items-center gap-1 transition-colors cursor-pointer ${
-                navMode === "simulation"
-                  ? "bg-white text-emerald-900 font-extrabold shadow-sm"
-                  : "text-emerald-200 hover:text-white"
-              }`}
-            >
-              <Navigation className="w-3 h-3" />
-              <span>Demo Drive</span>
+              {navMode === "simulation" && isSimPlaying ? (
+                <>
+                  <Pause className="w-2.5 h-2.5 text-emerald-300" />
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-2.5 h-2.5 fill-emerald-300 text-emerald-300" />
+                  <span>Simulate</span>
+                </>
+              )}
             </button>
           </div>
 
-          {/* Simulation Play / Pause Button (Only in simulation mode) */}
-          {navMode === "simulation" && (
-            <button
-              onClick={() => setIsSimPlaying(!isSimPlaying)}
-              className="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center gap-1 text-[11px] font-extrabold transition-colors cursor-pointer"
-            >
-              {isSimPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-white" />}
-              <span>{isSimPlaying ? "Pause" : "Play"}</span>
-            </button>
-          )}
-
-          {/* Speed Indicator: Shows 0 km/h when not moving */}
-          <div className="flex items-center gap-1.5 font-bold">
-            <Gauge className="w-4 h-4 text-emerald-300" />
-            <span>{isArrived ? "0 km/h" : `${speedKmh} km/h`}</span>
-          </div>
-
-          {/* Destination Duration & Distance */}
+          {/* Right: Remaining Distance & Estimated Time */}
           <div className="flex items-center gap-2">
             <span className="text-[11px] text-emerald-200">{route.distanceText}</span>
             <div className="bg-black/30 px-2.5 py-0.5 rounded-full text-white text-[11px] font-black border border-white/10">
