@@ -733,6 +733,8 @@ export default function Home() {
           showDrawTools={showDrawTools}
           onToggleDrawTools={() => setShowDrawTools((prev) => !prev)}
           onOpenNearby={() => setIsNearbyDrawerOpen(true)}
+          onFlyToCoords={(coords) => setFlyToCoords(coords)}
+          onResetView={() => setFlyToCoords([28.6139, 77.2090])}
         />
       )}
 
