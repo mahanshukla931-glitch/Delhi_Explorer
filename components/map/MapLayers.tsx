@@ -57,6 +57,7 @@ export function MapLayers({ activeLayer, isDarkMode = false }: MapLayersProps) {
         attribution={attribution}
         maxZoom={maxZoom}
         className={tileClass}
+        keepBuffer={1}
       />
 
       {/* When Night Mode is active on Street or Terrain, overlay high-contrast roads & landmark labels */}

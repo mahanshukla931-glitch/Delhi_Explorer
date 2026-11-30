@@ -24,7 +24,20 @@ import { DELHI_PRIMARY_LANDMARKS } from "@/lib/constants";
 import { LandmarkLocation } from "@/types/map";
 import { MarkerPoi } from "@/types/geojson";
 import { isLandmarkSaved, toggleLandmarkSaved } from "@/lib/bookmarks";
-import { DelhiWeatherWidget } from "@/components/ui/DelhiWeatherWidget";
+import dynamic from "next/dynamic";
+
+const DelhiWeatherWidget = dynamic(
+  () => import("@/components/ui/DelhiWeatherWidget").then((m) => m.DelhiWeatherWidget),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 dark:bg-[#202124]/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm animate-pulse">
+        <span>🌤️</span>
+        <span>Delhi 23°C</span>
+      </div>
+    ),
+  }
+);
 
 export interface MapSearchBarProps {
   selectedLandmark: LandmarkLocation | null;

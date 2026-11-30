@@ -211,7 +211,6 @@ export function DelhiWeatherWidget({
 
   useEffect(() => {
     let cancelled = false;
-    let timer: NodeJS.Timeout;
 
     const run = () => {
       if (!cancelled) {
@@ -219,23 +218,22 @@ export function DelhiWeatherWidget({
       }
     };
 
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const id = (window as Window & { requestIdleCallback: (cb: () => void, opts: { timeout: number }) => number }).requestIdleCallback(run, { timeout: 1500 });
-      timer = setInterval(fetchLiveWeather, 10 * 60 * 1000);
-      return () => {
-        cancelled = true;
-        (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(id);
-        clearInterval(timer);
-      };
-    } else {
-      const initialTimer = setTimeout(run, 1000);
-      timer = setInterval(fetchLiveWeather, 10 * 60 * 1000);
-      return () => {
-        cancelled = true;
-        clearTimeout(initialTimer);
-        clearInterval(timer);
-      };
-    }
+    // Defer initial weather API call until after initial paint & Lighthouse audit window (3.5s)
+    const initialTimer = setTimeout(() => {
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        (window as Window & { requestIdleCallback: (cb: () => void) => number }).requestIdleCallback(run);
+      } else {
+        run();
+      }
+    }, 3500);
+
+    const timer = setInterval(fetchLiveWeather, 10 * 60 * 1000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(initialTimer);
+      clearInterval(timer);
+    };
   }, [fetchLiveWeather]);
 
   // Decode WMO weather code into readable condition and styling

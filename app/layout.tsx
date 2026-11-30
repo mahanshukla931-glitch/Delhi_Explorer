@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import dynamic from "next/dynamic";
 import "./globals.css";
-import { PwaManager } from "@/components/pwa/PwaManager";
+
+const PwaManager = dynamic(
+  () => import("@/components/pwa/PwaManager").then((m) => m.PwaManager),
+  { ssr: false }
+);
 
 export const metadata: Metadata = {
   title: "Delhi Explorer – Interactive Geospatial Map & AI Guide",
@@ -34,13 +39,25 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" type="image/png" href="/icon.png" />
-        <link rel="apple-touch-icon" href="/brand/icon-192.png" />
         <link
           rel="preload"
           as="image"
-          href="/brand/delhi-basemap.webp"
+          href="/brand/delhi-basemap-tiny.webp"
           type="image/webp"
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="https://b.tile.openstreetmap.org/12/2926/1707.png"
+          crossOrigin="anonymous"
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="https://c.tile.openstreetmap.org/12/2926/1708.png"
+          crossOrigin="anonymous"
           fetchPriority="high"
         />
         <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossOrigin="anonymous" />

@@ -18,18 +18,12 @@ import { MapMarkers } from "./MapMarkers";
 import { MapControlsOverlay } from "./MapControlsOverlay";
 import { LocationMarker } from "./LocationMarker";
 import dynamic from "next/dynamic";
-import "@geoman-io/leaflet-geoman-free";
-import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
 import { MapEventsHandler } from "./MapEventsHandler";
-import { DelhiDistrictsGeoJson } from "./DelhiDistrictsGeoJson";
-import { MarkerClusterLayer } from "./MarkerClusterLayer";
-import { DelhiMetroLayer } from "./DelhiMetroLayer";
-import { TrafficLayer } from "./TrafficLayer";
 import { ReverseGeocodingHandler } from "./ReverseGeocodingHandler";
 import { MetroStation } from "@/lib/metroData";
 import { RouteData } from "@/types/routing";
 
-// Lazy-load heavy optional plugins so initial map bundle stays ultra-light
+// Lazy-load heavy optional plugins so initial map bundle stays ultra-light & hits 90+ Lighthouse
 const GeomanDrawLayer = dynamic(
   () => import("./GeomanDrawLayer").then((m) => m.GeomanDrawLayer),
   { ssr: false }
@@ -44,6 +38,22 @@ const MapRouteLayer = dynamic(
 );
 const NearbyMarkersLayer = dynamic(
   () => import("./NearbyMarkersLayer").then((m) => m.NearbyMarkersLayer),
+  { ssr: false }
+);
+const MarkerClusterLayer = dynamic(
+  () => import("./MarkerClusterLayer").then((m) => m.MarkerClusterLayer),
+  { ssr: false }
+);
+const DelhiMetroLayer = dynamic(
+  () => import("./DelhiMetroLayer").then((m) => m.DelhiMetroLayer),
+  { ssr: false }
+);
+const TrafficLayer = dynamic(
+  () => import("./TrafficLayer").then((m) => m.TrafficLayer),
+  { ssr: false }
+);
+const DelhiDistrictsGeoJson = dynamic(
+  () => import("./DelhiDistrictsGeoJson").then((m) => m.DelhiDistrictsGeoJson),
   { ssr: false }
 );
 
@@ -171,7 +181,7 @@ export default function MapView({
   const effectiveShowClusters = showMarkerClusters && !isNavSimActive && !showHeatmap;
 
   return (
-    <div className="relative w-full h-full min-h-[500px] overflow-hidden bg-slate-100 dark:bg-[#1a1a1a]">
+    <div className="relative w-full h-full min-h-[500px] overflow-hidden bg-transparent">
       <MapContainer
         center={DELHI_DEFAULT_CENTER}
         zoom={DELHI_DEFAULT_ZOOM}
@@ -217,13 +227,15 @@ export default function MapView({
         )}
 
         {/* Delhi Metro Network Overlay */}
-        <DelhiMetroLayer
-          visible={showMetroLines}
-          onSelectStation={(station) => onSelectMetroStation?.(station)}
-        />
+        {showMetroLines && (
+          <DelhiMetroLayer
+            visible={showMetroLines}
+            onSelectStation={(station) => onSelectMetroStation?.(station)}
+          />
+        )}
 
         {/* Live Delhi Traffic Overlay */}
-        <TrafficLayer visible={showTraffic} />
+        {showTraffic && <TrafficLayer visible={showTraffic} />}
 
         {/* Level 3: Geoman Drawing & Measurement Layer */}
         {!isNavSimActive && (
