@@ -71,15 +71,17 @@ export function LocationMarker({ userLocation, heading = 0 }: LocationMarkerProp
           </div>
         </Popup>
       </Marker>
-      {userLocation.accuracy && (
+      {/* Only show accuracy circle when GPS is reasonably precise (< 500m) */}
+      {userLocation.accuracy && userLocation.accuracy < 500 && (
         <Circle
           center={userLocation.coords}
           radius={userLocation.accuracy}
           pathOptions={{
             color: "#2563eb",
             fillColor: "#3b82f6",
-            fillOpacity: 0.12,
-            weight: 1.5,
+            fillOpacity: 0.1,
+            weight: 1,
+            dashArray: undefined,
           }}
         />
       )}

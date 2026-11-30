@@ -205,7 +205,7 @@ export default function Home() {
       } else {
         loadMarkers();
       }
-    }, 4500);
+    }, 2500);
 
     return () => {
       cancelled = true;
@@ -382,7 +382,7 @@ export default function Home() {
           setErrorNotice(msg);
           setTimeout(() => {
             setErrorNotice((current) => (current === msg ? null : current));
-          }, 4500);
+          }, 2500);
         }
       };
 
@@ -411,9 +411,25 @@ export default function Home() {
     []
   );
 
-  // Auto-detect user GPS on initial load
+  // Auto-detect user GPS on initial load safely (only if permission not previously denied)
   useEffect(() => {
-    detectLocation(false);
+    if (typeof window !== "undefined" && "permissions" in navigator) {
+      navigator.permissions
+        ?.query({ name: "geolocation" as PermissionName })
+        .then((permissionStatus) => {
+          if (permissionStatus.state === "denied") {
+            // Do not prompt repeatedly if user denied
+            return;
+          }
+          detectLocation(false);
+        })
+        .catch(() => {
+          // Fallback if permissions query fails
+          detectLocation(false);
+        });
+    } else {
+      detectLocation(false);
+    }
   }, [detectLocation]);
 
   // Restore Map state from URL query parameters (1-click shared links & WhatsApp deep links)

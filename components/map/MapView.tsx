@@ -175,7 +175,7 @@ export function MapView({
         scrollWheelZoom={true}
         className="w-full h-full z-0"
         ref={(ref) => {
-          if (ref) setMapInstance(ref);
+          setMapInstance(ref ?? null);
         }}
       >
           <MapLayers activeLayer={activeLayer} isDarkMode={isDarkMode} />

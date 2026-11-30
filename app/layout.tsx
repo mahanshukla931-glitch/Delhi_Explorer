@@ -17,6 +17,9 @@ export const metadata: Metadata = {
     shortcut: "/icon.png",
     apple: "/brand/icon-192.png",
   },
+  other: {
+    "mobile-web-app-capable": "yes",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -44,20 +47,6 @@ export default function RootLayout({
           as="image"
           href="/brand/delhi-basemap-tiny.webp"
           type="image/webp"
-          fetchPriority="high"
-        />
-        <link
-          rel="preload"
-          as="image"
-          href="https://b.tile.openstreetmap.org/12/2926/1707.png"
-          crossOrigin="anonymous"
-          fetchPriority="high"
-        />
-        <link
-          rel="preload"
-          as="image"
-          href="https://c.tile.openstreetmap.org/12/2926/1708.png"
-          crossOrigin="anonymous"
           fetchPriority="high"
         />
         <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossOrigin="anonymous" />
