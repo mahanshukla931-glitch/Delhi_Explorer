@@ -44,13 +44,13 @@ export function Header({
 
         {/* Brand identity on mobile & desktop */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-xs shrink-0">
+          <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-700 shadow-sm shrink-0 bg-white dark:bg-slate-800 p-0.5">
             <Image
               src="/brand/icon-192.png"
-              alt="Logo"
-              width={36}
-              height={36}
-              className="w-full h-full object-cover"
+              alt="Delhi Explorer Logo"
+              width={48}
+              height={48}
+              className="w-full h-full object-contain"
               priority
             />
           </div>

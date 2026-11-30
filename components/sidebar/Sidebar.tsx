@@ -99,13 +99,13 @@ export function Sidebar({
         {/* Brand Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-[#1b1c1e]">
           <div className="flex items-center gap-3">
-            <div className="relative w-10 h-10 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-xs shrink-0 bg-slate-50 dark:bg-slate-800">
+            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm shrink-0 bg-white dark:bg-slate-800 p-1">
               <Image
                 src="/brand/icon-192.png"
                 alt="Delhi Explorer Logo"
-                width={40}
-                height={40}
-                className="w-full h-full object-cover"
+                width={56}
+                height={56}
+                className="w-full h-full object-contain"
                 priority
               />
             </div>

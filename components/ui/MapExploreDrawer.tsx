@@ -105,12 +105,12 @@ export function MapExploreDrawer({
         <div className="p-4 sm:p-4.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 p-0.5 shadow-2xs">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 p-1 shadow-sm border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800">
                 <Image
                   src="/brand/icon-192.png"
                   alt="Delhi Explorer Logo"
-                  width={40}
-                  height={40}
+                  width={56}
+                  height={56}
                   className="w-full h-full object-contain"
                   priority
                 />

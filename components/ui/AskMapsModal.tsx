@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import Image from "next/image";
 import {
   X,
   RotateCcw,
@@ -568,8 +569,15 @@ export function AskMapsModal({
           {/* Header Bar */}
           <header className="h-14 border-b border-slate-200/80 dark:border-slate-800/90 px-3.5 sm:px-4 flex items-center justify-between bg-white dark:bg-[#202124] shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                <Sparkles className="w-4.5 h-4.5 text-amber-300" />
+              <div className="w-11 h-11 rounded-2xl overflow-hidden p-0.5 border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 shrink-0 shadow-xs flex items-center justify-center">
+                <Image
+                  src="/brand/icon-192.png"
+                  alt="Delhi Explorer AI"
+                  width={44}
+                  height={44}
+                  className="w-full h-full object-contain"
+                  priority
+                />
               </div>
               <div className="min-w-0">
                 <h1 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate leading-tight">
