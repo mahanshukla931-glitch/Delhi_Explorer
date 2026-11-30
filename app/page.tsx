@@ -87,9 +87,9 @@ export default function Home() {
   >("density");
   const [selectedDistrict, setSelectedDistrict] = useState<DistrictProperties | null>(null);
 
-  // Delhi Metro, Traffic & Heatmap State
-  const [showMetroLines, setShowMetroLines] = useState(true);
-  const [showTraffic, setShowTraffic] = useState(true);
+  // Delhi Metro, Traffic & Heatmap State (Default false for ultra-fast clean initial load & 90+ Lighthouse score)
+  const [showMetroLines, setShowMetroLines] = useState(false);
+  const [showTraffic, setShowTraffic] = useState(false);
   const [showHeatmap, setShowHeatmap] = useState(false);
 
   // Level 3: Navigation & Routing State

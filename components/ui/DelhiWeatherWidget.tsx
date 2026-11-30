@@ -210,9 +210,32 @@ export function DelhiWeatherWidget({
   }, [lat, lon]);
 
   useEffect(() => {
-    fetchLiveWeather();
-    const interval = setInterval(fetchLiveWeather, 10 * 60 * 1000);
-    return () => clearInterval(interval);
+    let cancelled = false;
+    let timer: NodeJS.Timeout;
+
+    const run = () => {
+      if (!cancelled) {
+        fetchLiveWeather();
+      }
+    };
+
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      const id = (window as Window & { requestIdleCallback: (cb: () => void, opts: { timeout: number }) => number }).requestIdleCallback(run, { timeout: 1500 });
+      timer = setInterval(fetchLiveWeather, 10 * 60 * 1000);
+      return () => {
+        cancelled = true;
+        (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(id);
+        clearInterval(timer);
+      };
+    } else {
+      const initialTimer = setTimeout(run, 1000);
+      timer = setInterval(fetchLiveWeather, 10 * 60 * 1000);
+      return () => {
+        cancelled = true;
+        clearTimeout(initialTimer);
+        clearInterval(timer);
+      };
+    }
   }, [fetchLiveWeather]);
 
   // Decode WMO weather code into readable condition and styling
