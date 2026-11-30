@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
-import { GoogleMapsSearchCard } from "@/components/ui/GoogleMapsSearchCard";
+import { MapSearchBar } from "@/components/ui/MapSearchBar";
 import { DelhiWeatherWidget } from "@/components/ui/DelhiWeatherWidget";
 import { MapLoadingSkeleton } from "@/components/ui/MapLoadingSkeleton";
 import { MapErrorBoundary } from "@/components/ui/MapErrorBoundary";
@@ -16,8 +16,8 @@ import { DistrictProperties, MarkerPoi } from "@/types/geojson";
 import { DELHI_PRIMARY_LANDMARKS } from "@/lib/constants";
 
 // Lazy-load drawers, modals & heavy tool components to minimize initial JS bundle
-const GoogleMapsDrawer = dynamic(
-  () => import("@/components/ui/GoogleMapsDrawer").then((m) => m.GoogleMapsDrawer),
+const MapExploreDrawer = dynamic(
+  () => import("@/components/ui/MapExploreDrawer").then((m) => m.MapExploreDrawer),
   { ssr: false }
 );
 const AskMapsModal = dynamic(
@@ -602,8 +602,8 @@ export default function Home() {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden select-none bg-slate-100 dark:bg-[#1f1f1f]">
-      {/* Top-Left Floating Google Maps Search Card */}
-      <GoogleMapsSearchCard
+      {/* Top-Left Floating Map Search Card */}
+      <MapSearchBar
         selectedLandmark={selectedLandmark}
         onSelectLandmark={handleSelectLandmark}
         onFlyTo={(coords) => setFlyToCoords(coords)}
@@ -689,7 +689,7 @@ export default function Home() {
 
       {/* Hamburger Navigation Drawer */}
       {isDrawerOpen && (
-        <GoogleMapsDrawer
+        <MapExploreDrawer
           isOpen={isDrawerOpen}
           onClose={() => setIsDrawerOpen(false)}
           activeLayer={activeLayer}
@@ -850,7 +850,7 @@ export default function Home() {
           }}
           onRecenter={() => {
             if (navSimPosition) {
-              setFlyToCoords(navSimPosition);
+              setFlyToCoords([...navSimPosition]);
             }
           }}
         />
@@ -912,6 +912,10 @@ export default function Home() {
           onStartNavigation={() => {
             setIsDirectionsDrawerOpen(false);
             setIsNavSimActive(true);
+            if (activeRoute && activeRoute.coordinates.length > 0) {
+              setNavSimPosition(activeRoute.coordinates[0]);
+              setFlyToCoords(activeRoute.coordinates[0]);
+            }
           }}
         />
       )}

@@ -18,7 +18,7 @@ import {
 import { LayerType } from "@/types/map";
 import { getSavedLandmarks } from "@/lib/bookmarks";
 
-interface GoogleMapsDrawerProps {
+export interface MapExploreDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   activeLayer: LayerType;
@@ -43,7 +43,7 @@ interface GoogleMapsDrawerProps {
   onOpenNearby?: () => void;
 }
 
-export function GoogleMapsDrawer({
+export function MapExploreDrawer({
   isOpen,
   onClose,
   activeLayer,
@@ -66,7 +66,7 @@ export function GoogleMapsDrawer({
   showDrawTools = false,
   onToggleDrawTools,
   onOpenNearby,
-}: GoogleMapsDrawerProps) {
+}: MapExploreDrawerProps) {
   const [savedCount, setSavedCount] = useState(0);
 
   // Sync saved count

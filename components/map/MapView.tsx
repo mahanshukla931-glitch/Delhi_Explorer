@@ -136,23 +136,33 @@ export default function MapView({
   const [mapZoom, setMapZoom] = useState<number>(DELHI_DEFAULT_ZOOM);
   const [cursorCoords, setCursorCoords] = useState<[number, number] | null>(null);
 
-  // Standard landmark or place jump
+  // Standard landmark or place jump + Navigation Recenter support
   useEffect(() => {
-    if (mapInstance && flyToLocation && !isNavSimActive) {
-      mapInstance.flyTo(flyToLocation, 15, {
-        duration: 1.4,
+    if (mapInstance && flyToLocation) {
+      const targetZoom = isNavSimActive ? 18 : 15;
+      mapInstance.flyTo(flyToLocation, targetZoom, {
+        duration: 1.2,
         easeLinearity: 0.25,
       });
     }
   }, [flyToLocation, mapInstance, isNavSimActive]);
 
-  // Google Maps Style Live Navigation Tracking (Smooth camera pan)
+  // High-Zoom Street Level Live Navigation Tracking (Close-up camera zoom 18)
   useEffect(() => {
     if (mapInstance && isNavSimActive && navSimPosition) {
-      mapInstance.panTo(navSimPosition, {
-        animate: true,
-        duration: 0.8,
-      });
+      if (mapInstance.getZoom() < 17) {
+        // Zoom in close to street level (Zoom 18) for clear road and turn visibility
+        mapInstance.flyTo(navSimPosition, 18, {
+          animate: true,
+          duration: 1.0,
+        });
+      } else {
+        // Smoothly follow the vehicle/user puck
+        mapInstance.panTo(navSimPosition, {
+          animate: true,
+          duration: 0.5,
+        });
+      }
     }
   }, [navSimPosition, isNavSimActive, mapInstance]);
 

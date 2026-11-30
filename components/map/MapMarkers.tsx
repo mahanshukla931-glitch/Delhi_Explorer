@@ -27,16 +27,16 @@ export function MapMarkers({
     return () => window.removeEventListener("delhi_bookmarks_changed", handleBookmarkChange);
   }, []);
 
-  // Google Maps Signature Dropdown Pin (Red marker with white center dot & drop shadow)
-  const createGoogleMapsPin = (category: string, isSelected: boolean) => {
+  // Signature Dropdown Pin (Red marker with white center dot & drop shadow)
+  const createCustomPin = (category: string, isSelected: boolean) => {
     const pinColor =
       category === "monument"
-        ? "#ea4335" // Google Maps Red
+        ? "#ea4335"
         : category === "heritage"
-        ? "#f29900" // Google Maps Amber
+        ? "#f29900"
         : category === "religious"
-        ? "#1a73e8" // Google Maps Blue
-        : "#1e8e3e"; // Google Maps Green
+        ? "#1a73e8"
+        : "#1e8e3e";
 
     const width = isSelected ? 34 : 28;
     const height = isSelected ? 44 : 38;
@@ -60,7 +60,7 @@ export function MapMarkers({
 
     return L.divIcon({
       html: svgHtml,
-      className: "google-maps-pin",
+      className: "custom-map-pin",
       iconSize: [width, height],
       iconAnchor: [width / 2, height],
       popupAnchor: [0, -height],
@@ -71,7 +71,7 @@ export function MapMarkers({
     <>
       {landmarks.map((loc) => {
         const isSelected = selectedLandmarkId === loc.id;
-        const icon = createGoogleMapsPin(loc.category, isSelected);
+        const icon = createCustomPin(loc.category, isSelected);
         const saved = isLandmarkSaved(loc.id);
 
         return (

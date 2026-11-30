@@ -26,7 +26,7 @@ import { MarkerPoi } from "@/types/geojson";
 import { isLandmarkSaved, toggleLandmarkSaved } from "@/lib/bookmarks";
 import { DelhiWeatherWidget } from "@/components/ui/DelhiWeatherWidget";
 
-interface GoogleMapsSearchCardProps {
+export interface MapSearchBarProps {
   selectedLandmark: LandmarkLocation | null;
   onSelectLandmark: (landmark: LandmarkLocation | null) => void;
   onFlyTo: (coords: [number, number]) => void;
@@ -97,7 +97,7 @@ interface SpeechRecognitionInstance {
   onend: (() => void) | null;
 }
 
-export function GoogleMapsSearchCard({
+export function MapSearchBar({
   selectedLandmark,
   onSelectLandmark,
   onFlyTo,
@@ -123,7 +123,7 @@ export function GoogleMapsSearchCard({
   selectedCategory,
   onSelectCategory,
   allMarkers = [],
-}: GoogleMapsSearchCardProps) {
+}: MapSearchBarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>(selectedCategory || "all");
   const [isCategoryTrayOpen, setIsCategoryTrayOpen] = useState(false);
