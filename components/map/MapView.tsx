@@ -22,6 +22,7 @@ import { MapEventsHandler } from "./MapEventsHandler";
 import { ReverseGeocodingHandler } from "./ReverseGeocodingHandler";
 import { MetroStation } from "@/lib/metroData";
 import { RouteData } from "@/types/routing";
+import { useDeviceCompass } from "@/lib/useDeviceCompass";
 
 // Lazy-load heavy optional plugins so initial map bundle stays ultra-light & hits 90+ Lighthouse
 const GeomanDrawLayer = dynamic(
@@ -57,33 +58,20 @@ const DelhiDistrictsGeoJson = dynamic(
   { ssr: false }
 );
 
-// Fix default Leaflet marker icon asset paths
-delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-});
-
-if (typeof window !== "undefined") {
-  (window as unknown as { L: typeof L }).L = L;
-}
-
 interface MapViewProps {
   activeLayer: LayerType;
   onChangeLayer: (layer: LayerType) => void;
+  userLocation: UserLocationState;
+  onLocateUser: () => void;
   selectedLandmark: LandmarkLocation | null;
   onSelectLandmark: (landmark: LandmarkLocation | null) => void;
   flyToLocation: [number, number] | null;
-  userLocation: UserLocationState;
-  onLocateUser: () => void;
-  isDarkMode?: boolean;
-  // Level 2 Additions:
+  isDarkMode: boolean;
   showDistricts?: boolean;
   activeChoroplethMetric?: "density" | "population" | "literacyRate" | "areaKm2";
   onSelectDistrict?: (props: DistrictProperties | null) => void;
+  selectedDistrictName?: string | null;
   showMarkerClusters?: boolean;
-  showHeatmap?: boolean;
   clusterMarkers?: MarkerPoi[];
   selectedClusterMarkerId?: string | null;
   onSelectClusterMarker?: (marker: MarkerPoi) => void;
@@ -91,35 +79,33 @@ interface MapViewProps {
   showTraffic?: boolean;
   onSelectMetroStation?: (station: MetroStation) => void;
   onOpenShare?: (data: { title: string; url: string; description?: string }) => void;
-  // Level 3 Additions:
   activeRoute?: RouteData | null;
   onClearRoute?: () => void;
   showDrawTools?: boolean;
   activeDrawColor?: string;
   nearbyPlaces?: NearbyPlaceItem[];
-  onSelectNearbyPlace?: (place: NearbyPlaceItem) => void;
+  onSelectNearbyPlace?: (place: NearbyPlaceItem | null) => void;
   onRequestDirections?: (coords: [number, number], name: string) => void;
   onFindNearbyHere?: (coords: [number, number]) => void;
-  onMapCenterChange?: (center: [number, number]) => void;
-  // Live Navigation Simulation Props:
+  onMapCenterChange?: (coords: [number, number]) => void;
   isNavSimActive?: boolean;
   navSimPosition?: [number, number] | null;
   navSimBearing?: number;
 }
 
-export default function MapView({
+export function MapView({
   activeLayer,
   onChangeLayer,
+  userLocation,
+  onLocateUser,
   selectedLandmark,
   onSelectLandmark,
   flyToLocation,
-  userLocation,
-  onLocateUser,
-  isDarkMode = false,
+  isDarkMode,
   showDistricts = true,
   activeChoroplethMetric = "density",
   onSelectDistrict,
-  showMarkerClusters = true,
+  showMarkerClusters = false,
   showHeatmap = false,
   clusterMarkers = [],
   selectedClusterMarkerId = null,
@@ -129,7 +115,6 @@ export default function MapView({
   onSelectMetroStation,
   onOpenShare,
   activeRoute = null,
-  onClearRoute,
   showDrawTools = false,
   activeDrawColor = "#3b82f6",
   nearbyPlaces = [],
@@ -140,11 +125,38 @@ export default function MapView({
   isNavSimActive = false,
   navSimPosition = null,
   navSimBearing = 0,
-}: MapViewProps) {
+}: MapViewProps & { showHeatmap?: boolean }) {
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
   const [centerCoords, setCenterCoords] = useState<[number, number]>(DELHI_DEFAULT_CENTER);
   const [mapZoom, setMapZoom] = useState<number>(DELHI_DEFAULT_ZOOM);
   const [cursorCoords, setCursorCoords] = useState<[number, number] | null>(null);
+
+  // 360 Degree Device Compass & Heading-Up Rotation State
+  const { heading: deviceHeading } = useDeviceCompass();
+  const [isHeadingUpMode, setIsHeadingUpMode] = useState<boolean>(false);
+  const [mapRotation, setMapRotation] = useState<number>(0);
+
+  // Auto-enable 360° Heading-Up mode when turn-by-turn navigation starts
+  useEffect(() => {
+    if (isNavSimActive) {
+      setIsHeadingUpMode(true);
+    }
+  }, [isNavSimActive]);
+
+  // Synchronize 360° Map Rotation with live Bearing or Device Compass
+  useEffect(() => {
+    if (isNavSimActive) {
+      if (isHeadingUpMode) {
+        setMapRotation(-navSimBearing);
+      } else {
+        setMapRotation(0);
+      }
+    } else if (isHeadingUpMode) {
+      setMapRotation(-deviceHeading);
+    } else {
+      setMapRotation(0);
+    }
+  }, [isNavSimActive, navSimBearing, isHeadingUpMode, deviceHeading]);
 
   // Standard landmark or place jump + Navigation Recenter support
   useEffect(() => {
@@ -161,13 +173,11 @@ export default function MapView({
   useEffect(() => {
     if (mapInstance && isNavSimActive && navSimPosition) {
       if (mapInstance.getZoom() < 17) {
-        // Zoom in close to street level (Zoom 18) for clear road and turn visibility
         mapInstance.flyTo(navSimPosition, 18, {
           animate: true,
           duration: 1.0,
         });
       } else {
-        // Smoothly follow the vehicle/user puck
         mapInstance.panTo(navSimPosition, {
           animate: true,
           duration: 0.5,
@@ -181,131 +191,153 @@ export default function MapView({
   const effectiveShowClusters = showMarkerClusters && !isNavSimActive && !showHeatmap;
 
   return (
-    <div className="relative w-full h-full min-h-[500px] overflow-hidden bg-transparent">
-      <MapContainer
-        center={DELHI_DEFAULT_CENTER}
-        zoom={DELHI_DEFAULT_ZOOM}
-        zoomControl={false}
-        scrollWheelZoom={true}
-        className="w-full h-full z-0"
-        ref={(ref) => {
-          if (ref) setMapInstance(ref);
+    <div className="relative w-full h-full min-h-[500px] overflow-hidden bg-slate-100 dark:bg-slate-900">
+      {/* 360 Degree Rotatable Leaflet Map Pane */}
+      <div
+        id="leaflet-360-rotatable-pane"
+        className="w-full h-full transition-transform duration-500 ease-out origin-center"
+        style={{
+          transform: mapRotation !== 0 ? `rotate(${mapRotation}deg) scale(1.35)` : undefined,
         }}
       >
-        <MapLayers activeLayer={activeLayer} isDarkMode={isDarkMode} />
-
-        <MapEventsHandler
-          onMoveEnd={(center, zoom) => {
-            setCenterCoords(center);
-            setMapZoom(zoom);
-            onMapCenterChange?.(center);
-
-            // Level 4: Seamlessly sync map state to browser URL without re-rendering or page reload
-            if (typeof window !== "undefined" && window.history?.replaceState && !isNavSimActive) {
-              const url = new URL(window.location.href);
-              url.searchParams.set("lat", center[0].toFixed(4));
-              url.searchParams.set("lng", center[1].toFixed(4));
-              url.searchParams.set("z", zoom.toString());
-              url.searchParams.set("layer", activeLayer);
-              window.history.replaceState({}, "", url.toString());
-            }
+        <MapContainer
+          center={DELHI_DEFAULT_CENTER}
+          zoom={DELHI_DEFAULT_ZOOM}
+          zoomControl={false}
+          scrollWheelZoom={true}
+          className="w-full h-full z-0"
+          ref={(ref) => {
+            if (ref) setMapInstance(ref);
           }}
-          onMouseMove={(coords) => {
-            setCursorCoords(coords);
-          }}
-        />
+        >
+          <MapLayers activeLayer={activeLayer} isDarkMode={isDarkMode} />
 
-        {/* Level 2: Delhi 11 Districts GeoJSON Choropleth Layer */}
-        {effectiveShowDistricts && !showDrawTools && (
-          <DelhiDistrictsGeoJson
-            visible={effectiveShowDistricts && !showDrawTools}
-            activeMetric={activeChoroplethMetric}
-            onSelectDistrict={(props) => onSelectDistrict?.(props)}
-            isDarkMode={isDarkMode}
-            isDrawingActive={showDrawTools}
+          <MapEventsHandler
+            onMoveEnd={(center, zoom) => {
+              setCenterCoords(center);
+              setMapZoom(zoom);
+              onMapCenterChange?.(center);
+
+              if (typeof window !== "undefined" && window.history?.replaceState && !isNavSimActive) {
+                const url = new URL(window.location.href);
+                url.searchParams.set("lat", center[0].toFixed(4));
+                url.searchParams.set("lng", center[1].toFixed(4));
+                url.searchParams.set("z", zoom.toString());
+                url.searchParams.set("layer", activeLayer);
+                window.history.replaceState({}, "", url.toString());
+              }
+            }}
+            onMouseMove={(coords) => {
+              setCursorCoords(coords);
+            }}
           />
-        )}
 
-        {/* Delhi Metro Network Overlay */}
-        {showMetroLines && (
-          <DelhiMetroLayer
-            visible={showMetroLines}
-            onSelectStation={(station) => onSelectMetroStation?.(station)}
-          />
-        )}
+          {/* Level 2: Delhi 11 Districts GeoJSON Choropleth Layer */}
+          {effectiveShowDistricts && !showDrawTools && (
+            <DelhiDistrictsGeoJson
+              visible={effectiveShowDistricts && !showDrawTools}
+              activeMetric={activeChoroplethMetric}
+              onSelectDistrict={onSelectDistrict || (() => {})}
+              isDarkMode={isDarkMode}
+              isDrawingActive={showDrawTools}
+            />
+          )}
 
-        {/* Live Delhi Traffic Overlay */}
-        {showTraffic && <TrafficLayer visible={showTraffic} />}
-
-        {/* Level 3: Geoman Drawing & Measurement Layer */}
-        {!isNavSimActive && (
-          <GeomanDrawLayer enabled={showDrawTools} activeColor={activeDrawColor} />
-        )}
-
-        {/* Level 3: Reverse Geocoding Map Click Handler */}
-        <ReverseGeocodingHandler
-          enabled={!showDrawTools && !isNavSimActive}
-          onRequestDirections={onRequestDirections}
-          onFindNearbyHere={onFindNearbyHere}
-        />
-
-        {/* Level 3: Overpass API Nearby POIs Layer */}
-        {nearbyPlaces && nearbyPlaces.length > 0 && !isNavSimActive && (
-          <NearbyMarkersLayer
-            places={nearbyPlaces}
-            onSelectPlace={(p) => onSelectNearbyPlace?.(p)}
+          {/* Level 3: Reverse Geocoding on Map Click */}
+          <ReverseGeocodingHandler
             onRequestDirections={onRequestDirections}
+            onFindNearbyHere={onFindNearbyHere}
           />
-        )}
 
-        {/* Level 3: Navigation Route Polyline Layer with Live Vehicle Puck */}
-        {activeRoute && (
-          <MapRouteLayer
-            route={activeRoute}
-            onClearRoute={() => onClearRoute?.()}
-            navPosition={isNavSimActive ? navSimPosition : null}
-            navBearing={navSimBearing}
+          {/* Delhi Metro Network Transit Lines & Stations */}
+          {showMetroLines && !isNavSimActive && (
+            <DelhiMetroLayer
+              visible={showMetroLines && !isNavSimActive}
+              onSelectStation={onSelectMetroStation}
+            />
+          )}
+
+          {/* Real-time Traffic Congestion & Speeds Overlay */}
+          {showTraffic && !isNavSimActive && (
+            <TrafficLayer visible={showTraffic && !isNavSimActive} />
+          )}
+
+          {/* Level 3: Interactive Drawing & Measurement Tools */}
+          {showDrawTools && !isNavSimActive && (
+            <GeomanDrawLayer activeColor={activeDrawColor} />
+          )}
+
+          {/* Level 3: Overpass API Find Nearby Results Layer */}
+          {nearbyPlaces && nearbyPlaces.length > 0 && !isNavSimActive && (
+            <NearbyMarkersLayer
+              places={nearbyPlaces}
+              onSelectPlace={(place) => onSelectNearbyPlace?.(place)}
+            />
+          )}
+
+          {/* Level 3: Routing OSRM Polyline & Navigation Puck */}
+          {activeRoute && (
+            <MapRouteLayer
+              route={activeRoute}
+              navPosition={navSimPosition}
+              navBearing={navSimBearing}
+            />
+          )}
+
+          {/* Level 4: Heatmap Density Layer (leaflet.heat) */}
+          {showHeatmap && !isNavSimActive && clusterMarkers && clusterMarkers.length > 0 && (
+            <LeafletHeatLayer markers={clusterMarkers} visible={showHeatmap} />
+          )}
+
+          {/* Level 2: 1,200+ Marker Clustering Layer */}
+          {effectiveShowClusters && clusterMarkers && clusterMarkers.length > 0 && (
+            <MarkerClusterLayer
+              markers={clusterMarkers}
+              selectedMarkerId={selectedClusterMarkerId ? String(selectedClusterMarkerId) : null}
+              onSelectMarker={(marker) => onSelectClusterMarker?.(marker)}
+            />
+          )}
+
+          {/* Primary Landmarks (when clustering is toggled off or as fallback) */}
+          {!effectiveShowClusters && !isNavSimActive && (
+            <MapMarkers
+              landmarks={DELHI_PRIMARY_LANDMARKS}
+              selectedLandmarkId={selectedLandmark?.id || null}
+              onSelectLandmark={(landmark) => onSelectLandmark(landmark)}
+            />
+          )}
+
+          {/* Geolocation Marker with 360° Directional Beam */}
+          <LocationMarker
+            userLocation={userLocation}
+            heading={deviceHeading}
           />
-        )}
 
-        {/* Level 4: Heatmap Density Layer (leaflet.heat) */}
-        {showHeatmap && !isNavSimActive && clusterMarkers && clusterMarkers.length > 0 && (
-          <LeafletHeatLayer markers={clusterMarkers} visible={showHeatmap} />
-        )}
-
-        {/* Level 2: 1,200+ Marker Clustering Layer */}
-        {effectiveShowClusters && clusterMarkers && clusterMarkers.length > 0 && (
-          <MarkerClusterLayer
-            markers={clusterMarkers}
-            selectedMarkerId={selectedClusterMarkerId}
-            onSelectMarker={(marker) => onSelectClusterMarker?.(marker)}
+          {/* Floating Google Maps Style Controls with 360° Compass */}
+          <MapControlsOverlay
+            activeLayer={activeLayer}
+            onChangeLayer={onChangeLayer}
+            userLocation={userLocation}
+            onLocateUser={onLocateUser}
+            mapZoom={mapZoom}
+            centerCoords={centerCoords}
+            cursorCoords={cursorCoords}
+            onOpenShare={onOpenShare}
+            mapRotation={mapRotation}
+            onResetRotation={() => {
+              setIsHeadingUpMode(false);
+              setMapRotation(0);
+            }}
+            onToggleHeadingMode={() => {
+              setIsHeadingUpMode((prev) => !prev);
+            }}
+            isHeadingMode={isHeadingUpMode}
+            compassHeading={isNavSimActive ? navSimBearing : deviceHeading}
           />
-        )}
-
-        {/* Primary Landmarks (when clustering is toggled off or as fallback) */}
-        {!effectiveShowClusters && !isNavSimActive && (
-          <MapMarkers
-            landmarks={DELHI_PRIMARY_LANDMARKS}
-            selectedLandmarkId={selectedLandmark?.id || null}
-            onSelectLandmark={(landmark) => onSelectLandmark(landmark)}
-          />
-        )}
-
-        {/* Geolocation Marker */}
-        <LocationMarker userLocation={userLocation} />
-
-        {/* Floating Google Maps Style Controls */}
-        <MapControlsOverlay
-          activeLayer={activeLayer}
-          onChangeLayer={onChangeLayer}
-          userLocation={userLocation}
-          onLocateUser={onLocateUser}
-          mapZoom={mapZoom}
-          centerCoords={centerCoords}
-          cursorCoords={cursorCoords}
-          onOpenShare={onOpenShare}
-        />
-      </MapContainer>
+        </MapContainer>
+      </div>
     </div>
   );
 }
+
+export default MapView;

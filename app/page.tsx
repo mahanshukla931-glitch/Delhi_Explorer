@@ -834,7 +834,7 @@ export default function Home() {
               showDrawTools={showDrawTools}
               activeDrawColor={activeDrawColor}
               nearbyPlaces={nearbyPlaces}
-              onSelectNearbyPlace={(p) => setFlyToCoords(p.coordinates)}
+              onSelectNearbyPlace={(p) => p && setFlyToCoords(p.coordinates)}
               onRequestDirections={(coords, name) => handleCalculateRoute(coords, name)}
               onFindNearbyHere={(coords) => {
                 setCurrentMapCenter(coords);
@@ -955,15 +955,17 @@ export default function Home() {
         />
       )}
 
-      {/* Modern Mobile Bottom Bar */}
-      <MobileBottomBar
-        onOpenPlacesExplorer={handleTogglePlacesExplorer}
-        onOpenAi={() => setIsAskMapsOpen(true)}
-        showMetroLines={showMetroLines}
-        onToggleMetroLines={() => setShowMetroLines((prev) => !prev)}
-        onLocateUser={handleLocateUser}
-        isLocating={userLocation.loading}
-      />
+      {/* Modern Mobile Bottom Bar - Hidden during active navigation for full-screen road visibility */}
+      {!isNavSimActive && (
+        <MobileBottomBar
+          onOpenPlacesExplorer={handleTogglePlacesExplorer}
+          onOpenAi={() => setIsAskMapsOpen(true)}
+          showMetroLines={showMetroLines}
+          onToggleMetroLines={() => setShowMetroLines((prev) => !prev)}
+          onLocateUser={handleLocateUser}
+          isLocating={userLocation.loading}
+        />
+      )}
 
       {/* 1-Click WhatsApp & Web Share Modal */}
       {shareModalData.isOpen && (

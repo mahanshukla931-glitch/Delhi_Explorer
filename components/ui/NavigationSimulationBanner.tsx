@@ -77,8 +77,8 @@ export function NavigationSimulationBanner({
   onPositionUpdate,
   onRecenter,
 }: NavigationSimulationBannerProps) {
-  // Navigation mode: "live_gps" tracks real device movement; "simulation" runs auto-drive
-  const [navMode, setNavMode] = useState<"live_gps" | "simulation">("live_gps");
+  // Navigation mode: "simulation" drives smoothly along the route immediately; "live_gps" for physical walking
+  const [navMode, setNavMode] = useState<"live_gps" | "simulation">("simulation");
   const [isSimPlaying, setIsSimPlaying] = useState(true);
 
   // Turn-by-turn state

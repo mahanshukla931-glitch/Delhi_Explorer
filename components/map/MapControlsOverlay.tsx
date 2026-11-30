@@ -3,11 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { useMap } from "react-leaflet";
 import {
-  Crosshair,
-  Loader2,
   Plus,
   Minus,
-  Compass,
   Maximize2,
   Minimize2,
   Share2,
@@ -25,17 +22,25 @@ interface MapControlsOverlayProps {
   centerCoords: [number, number];
   cursorCoords?: [number, number] | null;
   onOpenShare?: (data: { title: string; url: string; description?: string }) => void;
+  mapRotation?: number;
+  onResetRotation?: () => void;
+  onToggleHeadingMode?: () => void;
+  isHeadingMode?: boolean;
+  compassHeading?: number;
 }
 
 export function MapControlsOverlay({
   activeLayer,
   onChangeLayer,
-  userLocation,
-  onLocateUser,
   mapZoom,
   centerCoords,
   cursorCoords,
   onOpenShare,
+  mapRotation = 0,
+  onResetRotation,
+  onToggleHeadingMode,
+  isHeadingMode = false,
+  compassHeading = 0,
 }: MapControlsOverlayProps) {
   const map = useMap();
   const [showLayerMenu, setShowLayerMenu] = useState(false);
@@ -58,7 +63,7 @@ export function MapControlsOverlay({
   const handleToggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch((err) => {
-        console.warn("Fullscreen request error:", err);
+        console.warn("Fullscreen error:", err);
       });
     } else {
       if (document.exitFullscreen) {
@@ -70,122 +75,102 @@ export function MapControlsOverlay({
   };
 
   const handleShareView = () => {
-    if (typeof window === "undefined") return;
-    const shareUrl = `${window.location.origin}${window.location.pathname}?lat=${centerCoords[0].toFixed(4)}&lng=${centerCoords[1].toFixed(4)}&z=${mapZoom}&layer=${activeLayer}`;
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    const title = `Delhi Explorer (${centerCoords[0].toFixed(3)}°, ${centerCoords[1].toFixed(3)}°)`;
+    const description = `Interactive map view centered on Delhi at Zoom ${mapZoom}`;
 
     if (onOpenShare) {
-      onOpenShare({
-        title: "Delhi Explorer Live Map View",
-        url: shareUrl,
-        description: `Coordinates: ${centerCoords[0].toFixed(4)}°N, ${centerCoords[1].toFixed(4)}°E (Zoom: ${mapZoom})`,
-      });
+      onOpenShare({ title, url, description });
       return;
     }
 
-    if (navigator.clipboard) {
-      navigator.clipboard
-        .writeText(shareUrl)
-        .then(() => {
-          setIsCopied(true);
-          setTimeout(() => setIsCopied(false), 2600);
-        })
-        .catch(() => {
-          prompt("Copy map share link:", shareUrl);
-        });
-    } else {
-      prompt("Copy map share link:", shareUrl);
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => {
+        setIsCopied(true);
+        setTimeout(() => setIsCopied(false), 2500);
+      });
     }
   };
 
+  const handleCompassClick = () => {
+    if (mapRotation !== 0) {
+      // If map is currently rotated, smoothly reset back to North (0°)
+      onResetRotation?.();
+    } else if (onToggleHeadingMode) {
+      // Toggle 360° Heading-Up Tracking Mode
+      onToggleHeadingMode();
+    } else {
+      handleResetDelhi();
+    }
+  };
+
+  // Angle of the compass needle (always pointing towards true North)
+  const needleRotation = -(mapRotation || compassHeading || 0);
+
   return (
-    <>
-      {/* Bottom-Left: Google Maps Style Layer Switcher Floating Button */}
+    <div className="pointer-events-none">
+      {/* Top-Right: Fast Layer Switcher Pill */}
       <div
-        className="leaflet-bottom leaflet-left"
+        className="leaflet-top leaflet-right"
         style={{ pointerEvents: "auto", zIndex: 1000 }}
       >
-        <div className="relative mb-24 sm:mb-6 ml-3 sm:ml-4">
+        <div
+          className="relative m-3 sm:m-4 flex flex-col items-end transition-transform duration-300"
+          style={{ transform: mapRotation !== 0 ? `rotate(${-mapRotation}deg)` : undefined }}
+        >
           <button
-            onClick={() => setShowLayerMenu((prev) => !prev)}
-            aria-label="Layers"
-            className="group flex items-center gap-2 bg-white dark:bg-[#202124] hover:bg-slate-50 dark:hover:bg-[#2d2e30] border border-slate-200/80 dark:border-slate-700/60 rounded-xl p-1.5 pr-3 shadow-[0_4px_14px_rgba(0,0,0,0.18)] transition-all active:scale-95"
+            onClick={() => setShowLayerMenu(!showLayerMenu)}
+            title="Switch Map Layers"
+            aria-label="Switch Map Layer"
+            className="w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/90 dark:border-slate-700/80 shadow-[0_4px_14px_rgba(0,0,0,0.18)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 text-base cursor-pointer"
           >
-            <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xl">
-              {activeLayer === "satellite" ? "🛰️" : activeLayer === "terrain" ? "🏔️" : "🗺️"}
-            </div>
-            <div className="text-left hidden sm:block">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Layer</div>
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-100 capitalize">
-                {activeLayer === "osm" ? "Street" : activeLayer}
-              </div>
-            </div>
+            {activeLayer === "satellite" ? "🛰️" : activeLayer === "terrain" ? "🏔️" : "🗺️"}
           </button>
 
-          {/* Quick Layer Switcher Flyout - Google Maps Style Visual Thumbnails */}
           {showLayerMenu && (
-            <div className="absolute left-0 bottom-14 w-64 bg-white/95 dark:bg-[#202124]/95 backdrop-blur-xl rounded-3xl shadow-[0_10px_35px_rgba(0,0,0,0.28)] border border-slate-200/90 dark:border-white/10 p-3 z-[1000] animate-in slide-in-from-bottom-3 fade-in select-none">
-              <div className="flex items-center justify-between mb-2 px-1">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  Map Types
-                </span>
-                <span className="text-[10px] text-blue-600 dark:text-blue-400 font-bold">
-                  Live View
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  {
-                    id: "osm",
-                    name: "Default",
-                    icon: "🗺️",
-                    bgGradient: "from-blue-50 to-indigo-100 dark:from-blue-950/60 dark:to-indigo-900/60",
-                  },
-                  {
-                    id: "satellite",
-                    name: "Satellite",
-                    icon: "🛰️",
-                    bgGradient: "from-emerald-900 to-slate-900 text-white",
-                  },
-                  {
-                    id: "terrain",
-                    name: "Terrain",
-                    icon: "🏔️",
-                    bgGradient: "from-amber-100 to-orange-100 dark:from-amber-950/60 dark:to-orange-900/60",
-                  },
-                ].map((item) => {
-                  const isSelected = activeLayer === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      aria-label={`Switch to ${item.name} layer`}
-                      onClick={() => {
-                        onChangeLayer(item.id as LayerType);
-                        setShowLayerMenu(false);
-                      }}
-                      className={`flex flex-col items-center p-2 rounded-2xl border-2 transition-all active:scale-95 cursor-pointer ${
-                        isSelected
-                          ? "border-blue-600 bg-blue-50/80 dark:bg-blue-950/40 shadow-sm"
-                          : "border-transparent hover:border-slate-200 dark:hover:border-slate-700 bg-slate-50 dark:bg-white/5"
-                      }`}
-                    >
-                      <div
-                        className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.bgGradient} flex items-center justify-center text-2xl shadow-inner mb-1.5`}
-                      >
-                        {item.icon}
-                      </div>
-                      <span
-                        className={`text-[11px] font-bold ${
-                          isSelected
-                            ? "text-blue-600 dark:text-blue-400"
-                            : "text-slate-700 dark:text-slate-300"
-                        }`}
-                      >
-                        {item.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="mt-2 bg-white dark:bg-[#202124] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xl p-1.5 flex flex-col gap-1 w-36 animate-in fade-in zoom-in-95 duration-150">
+              <button
+                onClick={() => {
+                  onChangeLayer("osm");
+                  setShowLayerMenu(false);
+                }}
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeLayer === "osm" || activeLayer === "dark"
+                    ? "bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                <span>🗺️</span>
+                <span>Street</span>
+              </button>
+              <button
+                onClick={() => {
+                  onChangeLayer("satellite");
+                  setShowLayerMenu(false);
+                }}
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeLayer === "satellite"
+                    ? "bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                <span>🛰️</span>
+                <span>Satellite</span>
+              </button>
+              <button
+                onClick={() => {
+                  onChangeLayer("terrain");
+                  setShowLayerMenu(false);
+                }}
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeLayer === "terrain"
+                    ? "bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                <span>🏔️</span>
+                <span>Terrain</span>
+              </button>
             </div>
           )}
         </div>
@@ -196,14 +181,17 @@ export function MapControlsOverlay({
         className="leaflet-bottom leaflet-right"
         style={{ pointerEvents: "auto", zIndex: 1000 }}
       >
-        <div className="flex flex-col items-center gap-2 mb-24 sm:mb-6 mr-3 sm:mr-4">
-          {/* Google Maps Style Clean Pill Zoom Controls (+ / -) - High Visibility */}
+        <div
+          className="flex flex-col items-center gap-2 mb-20 sm:mb-6 mr-3 sm:mr-4 transition-transform duration-300"
+          style={{ transform: mapRotation !== 0 ? `rotate(${-mapRotation}deg)` : undefined }}
+        >
+          {/* Google Maps Style Clean Pill Zoom Controls (+ / -) */}
           <div className="flex flex-col bg-white dark:bg-[#202124] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 shadow-[0_4px_14px_rgba(0,0,0,0.18)] overflow-hidden">
             <button
               onClick={() => map.zoomIn()}
               title="Zoom in (+)"
               aria-label="Zoom in"
-              className="w-10 h-10 flex items-center justify-center text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-700 active:bg-blue-50 dark:active:bg-blue-950"
+              className="w-10 h-10 flex items-center justify-center text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-700 active:bg-blue-50 dark:active:bg-blue-950 cursor-pointer"
             >
               <Plus className="w-5 h-5 stroke-[2.5]" />
             </button>
@@ -211,20 +199,48 @@ export function MapControlsOverlay({
               onClick={() => map.zoomOut()}
               title="Zoom out (-)"
               aria-label="Zoom out"
-              className="w-10 h-10 flex items-center justify-center text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors active:bg-blue-50 dark:active:bg-blue-950"
+              className="w-10 h-10 flex items-center justify-center text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors active:bg-blue-50 dark:active:bg-blue-950 cursor-pointer"
             >
               <Minus className="w-5 h-5 stroke-[2.5]" />
             </button>
           </div>
 
-          {/* Compass / Recenter Delhi */}
+          {/* 360° Real-time Rotating Compass Button */}
           <button
-            onClick={handleResetDelhi}
-            title="Recenter to Central Delhi"
-            aria-label="Recenter Delhi"
-            className="w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95"
+            onClick={handleCompassClick}
+            title={
+              mapRotation !== 0
+                ? "Reset to North (0°)"
+                : isHeadingMode
+                ? "360° Heading Mode Active (Tap to Reset)"
+                : "360° Compass & Heading Mode"
+            }
+            aria-label="360 Degree Map Compass"
+            className="w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 group relative cursor-pointer"
           >
-            <Compass className="w-5 h-5 text-rose-500" />
+            {/* Authentic Google Maps Style Rotating Needle */}
+            <div
+              className="relative w-6 h-6 flex items-center justify-center transition-transform duration-300 ease-out"
+              style={{
+                transform: `rotate(${needleRotation}deg)`,
+              }}
+            >
+              <svg viewBox="0 0 24 24" className="w-6 h-6 drop-shadow-2xs">
+                {/* Red North needle */}
+                <polygon points="12,2 8,12 12,10 16,12" fill="#ef4444" />
+                {/* Slate South needle */}
+                <polygon points="12,22 8,12 12,10 16,12" fill="#94a3b8" />
+                {/* Center pivot point */}
+                <circle cx="12" cy="11" r="1.5" fill="#0f172a" />
+                {/* North Letter */}
+                <text x="12" y="7.5" textAnchor="middle" fontSize="4.5" fontWeight="900" fill="#ffffff">N</text>
+              </svg>
+            </div>
+
+            {/* Active Heading Indicator Beacon */}
+            {isHeadingMode && (
+              <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+            )}
           </button>
 
           {/* 1-Click Share View URL Button */}
@@ -232,7 +248,7 @@ export function MapControlsOverlay({
             onClick={handleShareView}
             title={isCopied ? "Link Copied!" : "Share Map View"}
             aria-label="Share Map View"
-            className="w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 group relative"
+            className="w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 group relative cursor-pointer"
           >
             {isCopied ? (
               <Check className="w-4 h-4 text-emerald-600 animate-in zoom-in" />
@@ -241,69 +257,50 @@ export function MapControlsOverlay({
             )}
           </button>
 
-          {/* Fullscreen Toggle Button (Desktop view only, keeps mobile view clutter-free) */}
+          {/* Fullscreen Toggle Button (Desktop view only) */}
           <button
             onClick={handleToggleFullscreen}
             title={isFullscreen ? "Exit Fullscreen" : "Toggle Fullscreen"}
             aria-label="Fullscreen"
-            className="hidden sm:flex w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95"
+            className="hidden sm:flex w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             {isFullscreen ? (
-              <Minimize2 className="w-4 h-4 text-slate-700 dark:text-slate-200" />
+              <Minimize2 className="w-4 h-4 text-slate-600 dark:text-slate-300" />
             ) : (
-              <Maximize2 className="w-4 h-4 text-slate-700 dark:text-slate-200" />
-            )}
-          </button>
-
-          {/* Desktop Locate Me Button (On mobile, Locate is prominently in MobileBottomBar) */}
-          <button
-            onClick={onLocateUser}
-            disabled={userLocation.loading}
-            title="Your Location"
-            aria-label="Locate me"
-            className="hidden sm:flex w-10 h-10 rounded-full bg-white dark:bg-[#202124] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 disabled:opacity-50"
-          >
-            {userLocation.loading ? (
-              <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
-            ) : (
-              <Crosshair className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <Maximize2 className="w-4 h-4 text-slate-600 dark:text-slate-300" />
             )}
           </button>
         </div>
       </div>
 
-      {/* Share Toast Notification */}
-      {isCopied && (
-        <div
-          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[2000] bg-slate-900/95 dark:bg-[#1a1a1a]/95 text-white backdrop-blur-md px-4 py-2.5 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.35)] flex items-center gap-2.5 text-xs font-semibold border border-slate-700/80 animate-in fade-in slide-in-from-bottom-3 duration-200"
-          style={{ pointerEvents: "none" }}
-        >
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>Map view link copied with live coords & zoom!</span>
-        </div>
-      )}
-
-      {/* Subtle Google Maps Style Bottom Status Metric strip (Desktop only) */}
+      {/* Bottom-Left: Live Coordinates, Zoom Level & Compass Degrees */}
       <div
-        className="leaflet-bottom hidden sm:block"
-        style={{
-          left: "50%",
-          transform: "translateX(-50%)",
-          marginBottom: "12px",
-          pointerEvents: "none",
-          zIndex: 900,
-        }}
+        className="leaflet-bottom leaflet-left"
+        style={{ pointerEvents: "auto", zIndex: 1000 }}
       >
-        <div className="bg-white/85 dark:bg-[#202124]/85 backdrop-blur-md px-3.5 py-1 rounded-full border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center gap-2.5 text-[10px] font-mono text-slate-700 dark:text-slate-200">
+        <div
+          className="m-3 sm:m-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#202124]/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/60 shadow-[0_4px_14px_rgba(0,0,0,0.15)] text-[11px] font-semibold text-slate-700 dark:text-slate-200 select-none transition-transform duration-300"
+          style={{ transform: mapRotation !== 0 ? `rotate(${-mapRotation}deg)` : undefined }}
+        >
+          <span className="text-blue-600 dark:text-blue-400 font-bold">
+            z{mapZoom}
+          </span>
+          <span className="text-slate-300 dark:text-slate-600">•</span>
           <span>
             {cursorCoords
-              ? `Cursor: ${cursorCoords[0].toFixed(4)}°N, ${cursorCoords[1].toFixed(4)}°E`
-              : `Center: ${centerCoords[0].toFixed(4)}°N, ${centerCoords[1].toFixed(4)}°E`}
+              ? `${cursorCoords[0].toFixed(4)}°, ${cursorCoords[1].toFixed(4)}°`
+              : `${centerCoords[0].toFixed(4)}°, ${centerCoords[1].toFixed(4)}°`}
           </span>
-          <span className="w-1 h-1 rounded-full bg-slate-400" />
-          <span className="font-semibold text-blue-600 dark:text-blue-400">Zoom: {mapZoom}</span>
+          {mapRotation !== 0 && (
+            <>
+              <span className="text-slate-300 dark:text-slate-600">•</span>
+              <span className="text-rose-500 font-bold">
+                {Math.round((360 + mapRotation) % 360)}°
+              </span>
+            </>
+          )}
         </div>
       </div>
-    </>
+    </div>
   );
 }
